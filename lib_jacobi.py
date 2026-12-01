@@ -1,21 +1,20 @@
 import math
-
 # The jacobi algorythm only works for symetric matrices
 # This is fine for SVD as its only used for symmetric matrices (A^TxA and AxA^T)
-
-import math
-
+#
+# Based on https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm
 
 def jacobi_maxind(working_matrix, row_index, matrix_size):
     # ! index of largest off-diagonal element in row k
     # fix (note 6): last row has no off-diagonal entries to the right
     if row_index == matrix_size - 1:
-        return row_index
+       return row_index
+   
     best_column_index = row_index + 1
     for candidate_column_index in range(row_index + 2, matrix_size):
-        if abs(working_matrix[row_index][candidate_column_index]) > \
-           abs(working_matrix[row_index][best_column_index]):
-            best_column_index = candidate_column_index
+       if abs(working_matrix[row_index][candidate_column_index]) > abs(working_matrix[row_index][best_column_index]):
+          best_column_index = candidate_column_index
+          
     return best_column_index
 
 
@@ -24,11 +23,13 @@ def jacobi_update(eigenvalues, changed_flags, k_index, t_value):
     old_eigenvalue = eigenvalues[k_index]
     eigenvalues[k_index] = old_eigenvalue + t_value
     if changed_flags[k_index] and old_eigenvalue == eigenvalues[k_index]:
-        changed_flags[k_index] = False
-        return -1
+       changed_flags[k_index] = False
+       return -1
+   
     elif (not changed_flags[k_index]) and old_eigenvalue != eigenvalues[k_index]:
-        changed_flags[k_index] = True
-        return +1
+       changed_flags[k_index] = True
+       return +1
+   
     return 0
 
 
@@ -49,114 +50,109 @@ def jacobi_restore_symmetric(matrix):
     #         Skl := Slk
     matrix_size = len(matrix)
     for k_index in range(matrix_size - 1):
-        for l_index in range(k_index + 1, matrix_size):
-            matrix[k_index][l_index] = matrix[l_index][k_index]
+       for l_index in range(k_index + 1, matrix_size):
+          matrix[k_index][l_index] = matrix[l_index][k_index]
+          
     return matrix
 
 
 def jacobi_sort_descending(eigenvalues, eigenvectors):
-    # for k := 1 to n-1 do
-    #     m := k
-    #     for l := k+1 to n do
-    #         if el > em then
-    #             m := l
-    #     if k != m then
-    #         swap em, ek
-    #         swap Em, Ek
-    matrix_size = len(eigenvalues)
-    for k_index in range(matrix_size - 1):
-        best_index = k_index
-        for l_index in range(k_index + 1, matrix_size):
-            if eigenvalues[l_index] > eigenvalues[best_index]:
-                best_index = l_index
-        if k_index != best_index:
-            eigenvalues[k_index], eigenvalues[best_index] = \
-                eigenvalues[best_index], eigenvalues[k_index]
-            # swap columns k and m of E (swap Em, Ek)
-            for row_index in range(matrix_size):
-                eigenvectors[row_index][k_index], eigenvectors[row_index][best_index] = \
-                    eigenvectors[row_index][best_index], eigenvectors[row_index][k_index]
-    return eigenvalues, eigenvectors
+   # for k := 1 to n-1 do
+   #     m := k
+   #     for l := k+1 to n do
+   #         if el > em then
+   #             m := l
+   #     if k != m then
+   #         swap em, ek
+   #         swap Em, Ek
+   matrix_size = len(eigenvalues)
+   for k_index in range(matrix_size - 1):
+      best_index = k_index
+      for l_index in range(k_index + 1, matrix_size):
+         if eigenvalues[l_index] > eigenvalues[best_index]:
+            best_index = l_index
+      
+      if k_index != best_index:
+         eigenvalues[k_index], eigenvalues[best_index] = eigenvalues[best_index], eigenvalues[k_index]
+         # swap columns k and m of E (swap Em, Ek)
+         for row_index in range(matrix_size):
+            eigenvectors[row_index][k_index], eigenvectors[row_index][best_index] = eigenvectors[row_index][best_index], eigenvectors[row_index][k_index]
+            
+   return eigenvalues, eigenvectors
 
 
 def jacobi(S):
-    matrix_size = len(S)
-    working_matrix = [row[:] for row in S]
-    eigenvalues = [0.0] * matrix_size
-    eigenvectors = [[1.0 if i == j else 0.0 for j in range(matrix_size)]
-                    for i in range(matrix_size)]
-    largest_offdiagonal_indices = [0] * matrix_size
-    changed_flags = [True] * matrix_size
-    changed_count = matrix_size
+   matrix_size = len(S)
+   working_matrix = [row[:] for row in S]
+   eigenvalues = [0.0] * matrix_size
+   eigenvectors = [[1.0 if i == j else 0.0 for j in range(matrix_size)] for i in range(matrix_size)]
+   largest_offdiagonal_indices = [0] * matrix_size
+   changed_flags = [True] * matrix_size
+   changed_count = matrix_size
 
-    # ! init e, E, and arrays ind, changed
-    # E := I; state := n
-    for k_index in range(matrix_size):
-        largest_offdiagonal_indices[k_index] = jacobi_maxind(
-            working_matrix, k_index, matrix_size)
-        eigenvalues[k_index] = working_matrix[k_index][k_index]
-        changed_flags[k_index] = True
+   # ! init e, E, and arrays ind, changed
+   # E := I; state := n
+   for k_index in range(matrix_size):
+      largest_offdiagonal_indices[k_index] = jacobi_maxind(working_matrix, k_index, matrix_size)
+      eigenvalues[k_index] = working_matrix[k_index][k_index]
+      changed_flags[k_index] = True
 
-    while changed_count != 0:
-        # ! next rotation
-        # m := 1  ! find index (k,l) of pivot p
-        best_row_index = 0
-        for k_index in range(1, matrix_size - 1):
-            if abs(working_matrix[k_index][largest_offdiagonal_indices[k_index]]) > \
-               abs(working_matrix[best_row_index][largest_offdiagonal_indices[best_row_index]]):
-                best_row_index = k_index
-        pivot_row_index = best_row_index
-        pivot_column_index = largest_offdiagonal_indices[best_row_index]
-        pivot_value = working_matrix[pivot_row_index][pivot_column_index]
+   while changed_count != 0:
+      # ! next rotation
+      # m := 1  ! find index (k,l) of pivot p
+      best_row_index = 0
+      for k_index in range(1, matrix_size - 1):
+         if abs(working_matrix[k_index][largest_offdiagonal_indices[k_index]]) > abs(working_matrix[best_row_index][largest_offdiagonal_indices[best_row_index]]):
+            best_row_index = k_index
+      
+      pivot_row_index = best_row_index
+      pivot_column_index = largest_offdiagonal_indices[best_row_index]
+      pivot_value = working_matrix[pivot_row_index][pivot_column_index]
 
-        # fix (note 6): diagonal matrix / independent subspace -> terminate
-        if pivot_value == 0.0:
-            changed_count = 0
-            break
+      # fix (note 6): diagonal matrix / independent subspace -> terminate
+      if pivot_value == 0.0:
+         changed_count = 0
+         break
 
-        # ! calculate c = cos phi, s = sin phi
-        half_difference = (eigenvalues[pivot_column_index] - eigenvalues[pivot_row_index]) / 2.0
-        distance_value = abs(half_difference) + math.sqrt(pivot_value * pivot_value + half_difference * half_difference)
-        radius_value = math.sqrt(pivot_value * pivot_value + distance_value * distance_value)
-        cosine_value = distance_value / radius_value
-        sine_value = pivot_value / radius_value
-        tangent_value = (pivot_value * pivot_value) / distance_value
-        if half_difference < 0:
-            sine_value = -sine_value
-            tangent_value = -tangent_value
+      # ! calculate c = cos phi, s = sin phi
+      half_difference = (eigenvalues[pivot_column_index] - eigenvalues[pivot_row_index]) / 2.0
+      distance_value = abs(half_difference) + math.sqrt(pivot_value * pivot_value + half_difference * half_difference)
+      radius_value = math.sqrt(pivot_value * pivot_value + distance_value * distance_value)
+      cosine_value = distance_value / radius_value
+      sine_value = pivot_value / radius_value
+      tangent_value = (pivot_value * pivot_value) / distance_value
+      if half_difference < 0:
+         sine_value = -sine_value
+         tangent_value = -tangent_value
 
-        working_matrix[pivot_row_index][pivot_column_index] = 0.0
-        changed_count += jacobi_update(eigenvalues, changed_flags, pivot_row_index, -tangent_value)
-        changed_count += jacobi_update(eigenvalues, changed_flags, pivot_column_index, tangent_value)
+      working_matrix[pivot_row_index][pivot_column_index] = 0.0
+      changed_count += jacobi_update(eigenvalues, changed_flags, pivot_row_index, -tangent_value)
+      changed_count += jacobi_update(eigenvalues, changed_flags, pivot_column_index, tangent_value)
 
-        # ! rotate rows and columns k and l
-        for i_index in range(0, pivot_row_index):
-            jacobi_rotate(working_matrix, i_index, pivot_row_index, i_index, pivot_column_index,
-                          cosine_value, sine_value)
-        for i_index in range(pivot_row_index + 1, pivot_column_index):
-            jacobi_rotate(working_matrix, pivot_row_index, i_index, i_index, pivot_column_index,
-                          cosine_value, sine_value)
-        for i_index in range(pivot_column_index + 1, matrix_size):
-            jacobi_rotate(working_matrix, pivot_row_index, i_index, pivot_column_index, i_index,
-                          cosine_value, sine_value)
+      # ! rotate rows and columns k and l
+      for i_index in range(0, pivot_row_index):
+         jacobi_rotate(working_matrix, i_index, pivot_row_index, i_index, pivot_column_index, cosine_value, sine_value)
+         
+      for i_index in range(pivot_row_index + 1, pivot_column_index):
+          jacobi_rotate(working_matrix, pivot_row_index, i_index, i_index, pivot_column_index, cosine_value, sine_value)
+          
+      for i_index in range(pivot_column_index + 1, matrix_size):
+            jacobi_rotate(working_matrix, pivot_row_index, i_index, pivot_column_index, i_index, cosine_value, sine_value)
 
-        # ! rotate eigenvectors
-        for i_index in range(matrix_size):
-            # [ Eik ]   [ c  -s ] [ Eik ]
-            # [ Eil ] = [ s   c ] [ Eil ]
-            old_eigenvector_k_value = eigenvectors[i_index][pivot_row_index]
-            old_eigenvector_l_value = eigenvectors[i_index][pivot_column_index]
-            eigenvectors[i_index][pivot_row_index] = \
-                cosine_value * old_eigenvector_k_value - sine_value * old_eigenvector_l_value
-            eigenvectors[i_index][pivot_column_index] = \
-                sine_value * old_eigenvector_k_value + cosine_value * old_eigenvector_l_value
+      # ! rotate eigenvectors
+      for i_index in range(matrix_size):
+          # [ Eik ]   [ c  -s ] [ Eik ]
+          # [ Eil ] = [ s   c ] [ Eil ]
+          old_eigenvector_k_value = eigenvectors[i_index][pivot_row_index]
+          old_eigenvector_l_value = eigenvectors[i_index][pivot_column_index]
+          eigenvectors[i_index][pivot_row_index] = cosine_value * old_eigenvector_k_value - sine_value * old_eigenvector_l_value
+          eigenvectors[i_index][pivot_column_index] = sine_value * old_eigenvector_k_value + cosine_value * old_eigenvector_l_value
 
-        # ! update all potentially changed indi
-        for i_index in range(matrix_size):
-            largest_offdiagonal_indices[i_index] = jacobi_maxind(
-                working_matrix, i_index, matrix_size)
+      # ! update all potentially changed indi
+      for i_index in range(matrix_size):
+         largest_offdiagonal_indices[i_index] = jacobi_maxind(working_matrix, i_index, matrix_size)
 
-    return eigenvalues, eigenvectors
+   return eigenvalues, eigenvectors
  
 def jacobi_check(A, eigenvalues, eigenvectors, verbose=True):
     n = len(A)
@@ -169,8 +165,10 @@ def jacobi_check(A, eigenvalues, eigenvectors, verbose=True):
         worst = max(abs(Av[i] - lv[i]) for i in range(n))
         if verbose:
             print(f"col={col}  lambda={eigenvalue:.6f}  worst_error={worst:.3e}")
+            
         if worst >= 1e-9:
             all_ok = False
+            
     return all_ok
 
 
