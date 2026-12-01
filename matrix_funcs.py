@@ -1,3 +1,5 @@
+import math # TODO: remove
+
 def matrix_transpose(matrix):
     row_count = len(matrix)
     col_count = len(matrix[0])
@@ -80,7 +82,6 @@ def matrix_inverse(matrix):
     inverse = [[cofactors[col][row] / det for col in range(size)] for row in range(size)]
     return inverse
 
-#def matrix_diagonal(size)
 def matrix_dot_division(M1,divisor):
    if divisor == 0:
       return M1
@@ -102,6 +103,51 @@ def matrix_normalize(matrix):
     largest = max(values)
     return matrix_dot_division(matrix,largest)
  
+#TODO: diagonal
+
+
+
+
+
+
+
+# Returns a pseudorandom integer from 0 to random_mask (0-4'294'967'295)
+# Uses the xorshift algorythm
+random_state = 74238189423894; # initial seed
+random_mask = 0xFFFFFFFF # max range
+def random():
+   global random_state
+   random_state ^= random_state << 13
+   random_state ^= random_state >> 17
+   random_state ^= random_state << 5
+   return random_state & random_mask;
+   # Integers in python do not overflow, the masks '& 0xFFFFFFFF' trim the value. 
+   
+# Returns a pseudorandom float ranged (0,1] based on random().
+# (Box-Muller needs ln(...) and we cannot do ln(0))
+def random_uniform():
+   return (random()+1)/(random_mask+1)
+   # +0/+1 makes the range [0,1)
+   # +1/+1 makes the range (0,1]
+   # +1/+2 makes the range (0,1)
+   # +1/+0 may return >1
+   
+# Returns a float value randomly distributed around 0
+# Not perfect due to pseudorandom random() used.
+def random_gaussian():
+    global random_state
+    u1 = random_uniform()
+    u2 = random_uniform()
+    radius = math.sqrt(-2.0 * math.log(u1))
+    angle = 2.0 * math.pi * u2
+    return radius * math.cos(angle)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
  
 # testing:
 M1=[[1,2],[3,4]]
@@ -115,3 +161,12 @@ print("transp: ",matrix_transpose(M1))
 print("division: ",matrix_dot_division(M1,4))
 print("norm: ",matrix_norm(M1))
 print("normalize: ",matrix_normalize(M1))
+
+for i in range(10):
+   print("random(): ",random())
+for i in range(10):
+   print("random_uniform():",random_uniform())
+for i in range(100):
+   print("random_gaussian():",random_gaussian())
+
+# TODO: na MNIST pokaz jak dziala klasyfikator
