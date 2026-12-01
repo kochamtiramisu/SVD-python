@@ -15,7 +15,7 @@ def matrix_multiply(M1,M2):
     rows_M1 = len(M1)
     shared = len(M1[0])        # cols of M1 == rows of M2
     cols_M2 = len(M2[0])
-    result = [[0] * cols_M2 for _ in range(rows_M1)] # set dimensions
+    result = matrix_of_zeros(rows_M1,cols_M2)
     for row in range(rows_M1):
         for col in range(cols_M2):
             for step in range(shared):
@@ -23,6 +23,16 @@ def matrix_multiply(M1,M2):
     return result
  
  
+# For creating placeholder matrices.
+def matrix_of_zeros(n_rows,n_cols):
+   result = []
+   for i in range(n_rows):
+      row = []
+      for j in range(n_cols):
+         row.append(0)
+      result.append(row)
+   return result
+   
  
  
 def matrix_determinant(matrix):
@@ -37,6 +47,8 @@ def matrix_determinant(matrix):
         sign = 1 if col % 2 == 0 else -1
         total += sign * matrix[0][col] * determinant(minor)
     return total
+
+
 
 
 # pl.wikipedia.org/wiki/Dopelnienie_algebraiczne
@@ -57,15 +69,30 @@ def matrix_inverse(matrix):
     inverse = [[cofactors[col][row] / det for col in range(size)] for row in range(size)]
     return inverse
 
-
-
+#def matrix_diagonal(size)
+def matrix_dot_division(M1,divisor):
+   if divisor == 0:
+      return M1
+   # TODO: raise error
+   rows = len(M1)
+   cols = len(M1[0])
+   result = matrix_of_zeros(rows,cols)
+   if rows == 0 or cols == 0:
+      return M1
+   # TODO: raise error
+   for i in range(rows):
+      for j in range(cols):
+         result[i][j] = M1[i][j]/divisor
+   return result
 
 
 # testing:
 M1=[[1,2],[3,4]]
 M2=[[5,6],[7,8]]
 M3=[[0,0],[0,0]]
-print(matrix_multiply(M1,M2))
-print(matrix_inverse(M1))
-print(matrix_determinant(M1))
-print(matrix_transpose(M1))
+print("zeros 2x4: ",matrix_of_zeros(2,4))
+print("mult: ",matrix_multiply(M1,M2))
+print("inverse: ",matrix_inverse(M1))
+print("det: ",matrix_determinant(M1))
+print("transp: ",matrix_transpose(M1))
+print("division: ",matrix_dot_division(M1,4))
