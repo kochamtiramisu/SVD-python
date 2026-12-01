@@ -8,7 +8,18 @@ def matrix_transpose(matrix):
     return transposed
 
 
-
+# "Norm" is not "Normalize"
+# Returns a single value
+def matrix_norm(matrix):
+   total = 0
+   for row in matrix:
+      for entry in row:
+         total += entry * entry
+   return total ** 0.5
+   # '**' does not need import python.math
+   
+   
+   
 
 def matrix_multiply(M1,M2):
     # TODO: add safety checks
@@ -86,6 +97,12 @@ def matrix_dot_division(M1,divisor):
    return result
 
 
+def matrix_normalize(matrix):
+    values = [entry for row in matrix for entry in row] # Unfold the matrix
+    largest = max(values)
+    return matrix_dot_division(matrix,largest)
+ 
+ 
 # testing:
 M1=[[1,2],[3,4]]
 M2=[[5,6],[7,8]]
@@ -96,3 +113,5 @@ print("inverse: ",matrix_inverse(M1))
 print("det: ",matrix_determinant(M1))
 print("transp: ",matrix_transpose(M1))
 print("division: ",matrix_dot_division(M1,4))
+print("norm: ",matrix_norm(M1))
+print("normalize: ",matrix_normalize(M1))
