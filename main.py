@@ -1,4 +1,4 @@
-import math # TODO: remove
+from lib_random import * # may cause issues
 
 def matrix_transpose(matrix):
     row_count = len(matrix)
@@ -24,11 +24,28 @@ def matrix_norm(matrix):
    
 
 def matrix_multiply(M1,M2):
-    # TODO: add safety checks
+    if not M1 or not M2:
+       raise ValueError("both matrices must be non-empty")
+    if not M1[0] or not M2[0]:
+       raise ValueError("matrices must have at least one column")
+    
     rows_M1 = len(M1)
-    shared = len(M1[0])        # cols of M1 == rows of M2
+    shared = len(M1[0])
     cols_M2 = len(M2[0])
-    result = matrix_of_zeros(rows_M1,cols_M2)
+    
+    # every row of M1 must have exactly `shared` entries:
+    for row_index, row in enumerate(M1): 
+        if len(row) != shared:
+            raise ValueError(f"M1 row {row_index} has {len(row)} entries, expected {shared}")
+    # every row of M2 must have exactly `cols_M2` entries:
+    for row_index, row in enumerate(M2):
+        if len(row) != cols_M2:
+            raise ValueError(f"M2 row {row_index} has {len(row)} entries, expected {cols_M2}")
+    # the shared dimension must actually match:
+    if len(M2) != shared:
+        raise ValueError(f"cannot multiply: M1 has {shared} columns but M2 has {len(M2)} rows")
+     
+    result = matrix_of_zeros(rows_M1,cols_M2) # Placeholder
     for row in range(rows_M1):
         for col in range(cols_M2):
             for step in range(shared):
@@ -84,17 +101,15 @@ def matrix_inverse(matrix):
 
 def matrix_dot_division(M1,divisor):
    if divisor == 0:
-      return M1
-   # TODO: raise error
+      raise ValueError("cannot divide by 0")
    rows = len(M1)
    cols = len(M1[0])
    result = matrix_of_zeros(rows,cols)
    if rows == 0 or cols == 0:
-      return M1
-   # TODO: raise error
-   for i in range(rows):
-      for j in range(cols):
-         result[i][j] = M1[i][j]/divisor
+      raise ValueError("matrix must be non-empty")
+   for row in range(rows):
+      for column in range(cols):
+         result[row][column] = M1[row][column]/divisor
    return result
 
 
@@ -110,39 +125,6 @@ def matrix_normalize(matrix):
 
 
 
-
-# Returns a pseudorandom integer from 0 to random_mask (0-4'294'967'295)
-# Uses the xorshift algorythm
-random_state = 74238189423894; # initial seed
-random_mask = 0xFFFFFFFF # max range
-def random():
-   global random_state
-   random_state ^= random_state << 13
-   random_state ^= random_state >> 17
-   random_state ^= random_state << 5
-   return random_state & random_mask;
-   # Integers in python do not overflow, the masks '& 0xFFFFFFFF' trim the value. 
-   
-# Returns a pseudorandom float ranged (0,1] based on random().
-# (Box-Muller needs ln(...) and we cannot do ln(0))
-def random_uniform():
-   return (random()+1)/(random_mask+1)
-   # +0/+1 makes the range [0,1)
-   # +1/+1 makes the range (0,1]
-   # +1/+2 makes the range (0,1)
-   # +1/+0 may return >1
-   
-# Returns a float value randomly distributed around 0
-# Not perfect due to pseudorandom random() used.
-def random_gaussian():
-    global random_state
-    u1 = random_uniform()
-    u2 = random_uniform()
-    radius = math.sqrt(-2.0 * math.log(u1))
-    angle = 2.0 * math.pi * u2
-    return radius * math.cos(angle)
- 
- 
  
  
  
@@ -153,20 +135,21 @@ def random_gaussian():
 M1=[[1,2],[3,4]]
 M2=[[5,6],[7,8]]
 M3=[[0,0],[0,0]]
-print("zeros 2x4: ",matrix_of_zeros(2,4))
-print("mult: ",matrix_multiply(M1,M2))
-print("inverse: ",matrix_inverse(M1))
-print("det: ",matrix_determinant(M1))
-print("transp: ",matrix_transpose(M1))
-print("division: ",matrix_dot_division(M1,4))
-print("norm: ",matrix_norm(M1))
-print("normalize: ",matrix_normalize(M1))
+print("matrix_of_zeros(2,4): ",matrix_of_zeros(2,4))
+print("matrix_multiply(M1,M2): ",matrix_multiply(M1,M2))
+print("matrix_inverse(M1): ",matrix_inverse(M1))
+print("matrix_determinant(M1): ",matrix_determinant(M1))
+print("matrix_transpose(M1): ",matrix_transpose(M1))
+print("matrix_dot_division(M1,4): ",matrix_dot_division(M1,4))
+print("matrix_norm(M1): ",matrix_norm(M1))
+print("matrix_normalize(M1): ",matrix_normalize(M1))
 
 for i in range(10):
    print("random(): ",random())
 for i in range(10):
    print("random_uniform():",random_uniform())
-for i in range(100):
+for i in range(10):
    print("random_gaussian():",random_gaussian())
 
 # TODO: na MNIST pokaz jak dziala klasyfikator
+# TODO: assert
