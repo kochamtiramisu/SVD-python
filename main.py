@@ -1,7 +1,4 @@
-# `import *` may cause issues later
-from lib_matrix import * 
-from lib_random import *
-from lib_jacobi import *
+from lib_svd import *
  
 # Matrix testing:
 M1=[[1,2],[3,4]]
@@ -14,6 +11,9 @@ print("matrix_transpose(M1): ",matrix_transpose(M1))
 print("matrix_dot_division(M1,4): ",matrix_dot_division(M1,4))
 print("matrix_norm(M1): ",matrix_norm(M1))
 print("matrix_normalize(M1): ",matrix_normalize(M1))
+print("matrix_dot_multiplication(M1,M1): ",matrix_dot_multiplication(M1,M1))
+print("matrix_identity(5)",matrix_identity(5))
+print("matrix_diagonal([1,2,3,4])",matrix_diagonal([1,2,3,4]))
 
 # Random testing:
 for i in range(10):
@@ -36,13 +36,16 @@ print(jacobi_check(ATA, e, E))
 
 
 
-
-
-
-
-
-
-
-
-
+# SVT:
+A = [[1.0, 2.0],
+     [3.0, 4.0],
+     [5.0, 6.0]]
+U, S, Vt = svd(A)
+print("U:", U)
+print("S:", S)
+print("Vt:", Vt)
+# rebuild check
+recon = matrix_multiply(matrix_multiply(U, matrix_diagonal(S)), Vt)
+error = max(abs(recon[i][j] - A[i][j]) for i in range(len(A)) for j in range(len(A[0])))
+print("reconstruction error:", error)   # should be ~1e-15
 
