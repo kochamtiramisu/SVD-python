@@ -76,8 +76,19 @@ def matrix_determinant(matrix):
         total += sign * matrix[0][col] * determinant(minor)
     return total
 
-
-
+def matrix_dot_multiplication(M1,M2):
+   if len(M1) != len(M2) or len(M1[0]) != len(M2[0]):
+      raise ValueError("matrix dimensions do not match")
+   if len(M1) == 0 or len(M1[0]) == 0:
+      raise ValueError("invalid matrix dimensions")
+   rows = len(M1)
+   cols = len(M1[0])
+   result = matrix_of_zeros(rows,cols)
+   for i in range(rows):
+      for j in range(cols):
+         result[i][j] = M1[i][j]*M2[i][j]
+   return result
+         
 
 # pl.wikipedia.org/wiki/Dopelnienie_algebraiczne
 # pl.wikipedia.org/wiki/Macierz_odwrotna
@@ -116,11 +127,39 @@ def matrix_normalize(matrix):
     largest = max(values)
     return matrix_dot_division(matrix,largest)
  
+ 
+# aka `eye` aka `unit` aka `identity`
+def matrix_identity(size):
+   M = matrix_of_zeros(size,size)
+   for i in range(size):
+      M[i][i] = 1;
+   return M;
+ 
+def matrix_diagonal(values):
+    size = len(values)
+    result = matrix_of_zeros(size,size)
+    for index in range(size):
+        result[index][index] = values[index]
+    return result
+
 #TODO: diagonal
 
+# Multiplies each matrix row by the same vector
+# For each column there is only 1 multiplier
+def matrix_matvec(matrix, vector):
+    if not matrix or not vector:
+        raise ValueError("matrix and vector must be non-empty")
+    
+    rows = len(matrix)
+    cols = len(matrix[0])
+    if cols != len(vector):
+        raise ValueError(f"cannot multiply: matrix has {cols} columns but vector has {len(vector)} entries")
+    
+    for row_index, row in enumerate(matrix):
+        if len(row) != cols:
+            raise ValueError(f"matrix row {row_index} has {len(row)} entries, expected {cols}")
 
-
-
+    return [sum(row[j] * vector[j] for j in range(cols)) for row in matrix]
 
 
  
