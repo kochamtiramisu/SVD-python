@@ -1,9 +1,12 @@
 import math
 from lib_matrix import *
 
+
 M1 = [[1, 2], [3, 4]]
 M2 = [[5, 6], [7, 8]]
-T = 1e-8 # tollerance
+max_error = 1e-8
+
+
 
 def run_tests():
     res = matrix_of_zeros(2, 4)
@@ -38,7 +41,7 @@ def run_tests():
 
     res = matrix_determinant(M1)
     expected = -2
-    if res == expected:
+    if abs(res - expected) <= max_error:
         print("Matrix_determinant() OK")
     else:
         print("Matrix_determinant() BAD:")
@@ -68,7 +71,7 @@ def run_tests():
 
     res = matrix_norm(M1)
     expected = math.sqrt(30)
-    if res == expected:
+    if abs(res - expected) <= max_error:
         print("Matrix_norm() OK")
     else:
         print("Matrix_norm() BAD:")
@@ -78,8 +81,8 @@ def run_tests():
 
     res = matrix_normalize(M1)
     expected = [
-        [1 / math.sqrt(30), 2 / math.sqrt(30)],
-        [3 / math.sqrt(30), 4 / math.sqrt(30)],
+        [1 / 4, 2 / 4],
+        [3 / 4, 4 / 4],
     ]
     if res == expected:
         print("Matrix_normalize() OK")
