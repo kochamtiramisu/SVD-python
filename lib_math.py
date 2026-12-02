@@ -16,6 +16,15 @@ global pi
 pi = 3.141592653589793
 
 
+# Return a function that clamps a value into [minimum, maximum].
+# non-slop
+def clip(minimum, maximum):
+   if value < minimum:
+      return minimum
+   if value > maximum:
+      return maximum
+   return value
+
 # all below are slop
 # all below are chebyshev based
 
@@ -72,15 +81,8 @@ def cos(angle):
     return -value if reflected else value   # cos(pi - x) = -cos(x): flip
 
 def tan(angle):
-    reduced, quadrant = _reduce(angle)
-    if quadrant == 0:
-        s, c = _sin_kernel(reduced), _cos_kernel(reduced)
-    elif quadrant == 1:
-        s, c = _cos_kernel(reduced), _sin_kernel(reduced)
-    elif quadrant == 3:
-        s, c = -_cos_kernel(reduced), _sin_kernel(reduced)
-    else:
-        s, c = -_sin_kernel(reduced), _cos_kernel(reduced)
+    s = sin(angle)
+    c = cos(angle)
     if c == 0.0:
         raise ValueError("tan undefined at this angle")
     return s / c
