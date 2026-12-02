@@ -1,11 +1,8 @@
-import math # TODO: remove
-
-
-
-
+from lib_math import *
 
 # Returns a pseudorandom integer from 0 to random_mask (0-4'294'967'295)
 # Uses the xorshift algorythm
+# non-slop
 random_state = 74238189423894; # initial seed
 random_mask = 0xFFFFFFFF # max range
 def random():
@@ -18,6 +15,7 @@ def random():
    
 # Returns a pseudorandom float ranged (0,1] based on random().
 # Box-Muller needs ln(...) and we cannot do ln(0)
+# non-slop
 def random_uniform():
    return (random()+1)/(random_mask+1)
    # +0/+1 makes the range [0,1)
@@ -27,11 +25,12 @@ def random_uniform():
    
 # Returns a float value randomly distributed around 0
 # Not perfect due to pseudorandom random() used.
+# slop
 def random_gaussian():
     global random_state
     u1 = random_uniform()
     u2 = random_uniform()
-    radius = math.sqrt(-2.0 * math.log(u1))
-    angle = 2.0 * math.pi * u2
-    return radius * math.cos(angle)
+    radius = sqrt(-2.0 * log(u1))
+    angle = 2.0 * pi * u2
+    return radius * cos(angle)
  
