@@ -1,26 +1,19 @@
-def matrix_transpose(matrix):
-    row_count = len(matrix)
-    col_count = len(matrix[0])
-    transposed = [[0] * row_count for _ in range(col_count)]
-    for row in range(row_count):
-        for col in range(col_count):
-            transposed[col][row] = matrix[row][col]
-    return transposed
+
 
 
 # "Norm" is not "Normalize"
 # Returns a single value
+# non-slop
 def matrix_norm(matrix):
-   total = 0
+   sum = 0
    for row in matrix:
-      for entry in row:
-         total += entry * entry
-   return total ** 0.5
-   # '**' does not need import python.math
+      for value in row:
+         sum += value ** 2
+   return sum ** 0.5
    
    
    
-
+# slop
 def matrix_multiply(M1,M2):
     if not M1 or not M2:
        raise ValueError("both matrices must be non-empty")
@@ -52,6 +45,7 @@ def matrix_multiply(M1,M2):
  
  
 # For creating placeholder matrices.
+# non-slop
 def matrix_of_zeros(n_rows,n_cols):
    result = []
    for i in range(n_rows):
@@ -61,8 +55,18 @@ def matrix_of_zeros(n_rows,n_cols):
       result.append(row)
    return result
    
+# slop
+def matrix_transpose(matrix):
+    row_count = len(matrix)
+    col_count = len(matrix[0])
+#    transposed = matrix_of_zeros(row_count,col_count)
+    transposed = [[0] * row_count for _ in range(col_count)]
+    for row in range(row_count):
+        for col in range(col_count):
+            transposed[col][row] = matrix[row][col]
+    return transposed
  
- 
+# slop
 def matrix_determinant(matrix):
     size = len(matrix)
     if size == 1:
@@ -76,6 +80,7 @@ def matrix_determinant(matrix):
         total += sign * matrix[0][col] * determinant(minor)
     return total
 
+# non-slop
 def matrix_dot_multiplication(M1,M2):
    if len(M1) != len(M2) or len(M1[0]) != len(M2[0]):
       raise ValueError("matrix dimensions do not match")
@@ -92,6 +97,7 @@ def matrix_dot_multiplication(M1,M2):
 
 # pl.wikipedia.org/wiki/Dopelnienie_algebraiczne
 # pl.wikipedia.org/wiki/Macierz_odwrotna
+# slop
 def matrix_inverse(matrix):
     size = len(matrix)
     if any(len(row) != size for row in matrix):
@@ -108,6 +114,7 @@ def matrix_inverse(matrix):
     inverse = [[cofactors[col][row] / det for col in range(size)] for row in range(size)]
     return inverse
 
+# non-slop
 def matrix_dot_division(M1,divisor):
    if divisor == 0:
       raise ValueError("cannot divide by 0")
@@ -121,31 +128,34 @@ def matrix_dot_division(M1,divisor):
          result[row][column] = M1[row][column]/divisor
    return result
 
-
+# slop
 def matrix_normalize(matrix):
     values = [entry for row in matrix for entry in row] # Unfold the matrix
     largest = max(values)
     return matrix_dot_division(matrix,largest)
  
  
+
 # aka `eye` aka `unit` aka `identity`
+# non-slop
 def matrix_identity(size):
    M = matrix_of_zeros(size,size)
    for i in range(size):
       M[i][i] = 1;
    return M;
  
+# non-slop
 def matrix_diagonal(values):
     size = len(values)
     result = matrix_of_zeros(size,size)
-    for index in range(size):
-        result[index][index] = values[index]
+    for i in range(size):
+        result[i][i] = values[i]
     return result
 
-#TODO: diagonal
 
 # Multiplies each matrix row by the same vector
 # For each column there is only 1 multiplier
+# slop
 def matrix_matvec(matrix, vector):
     if not matrix or not vector:
         raise ValueError("matrix and vector must be non-empty")
