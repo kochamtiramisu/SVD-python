@@ -53,34 +53,60 @@ recon = matrix_multiply(matrix_multiply(U, matrix_diagonal(S)), Vt)
 error = max(abs(recon[i][j] - A[i][j]) for i in range(len(A)) for j in range(len(A[0])))
 print("reconstruction error:", error)   # should be ~1e-15
 
+
+
+
+import math
 pi = 3.141592653589793
+for i in range(-32, 33):
+    angle = i * (math.pi / 8.0)
+    expected = math.sin(angle)
+    result = sin(angle)
+    print(f"sin({i}pi/8) expected={expected: .4f} result={result: .4f}")
+    
 print("\n")
-print("sin(0) expected 0.0 result=", sin(0.0))
-print("sin(pi/2) expected 1.0 result=", sin(pi / 2))
-print("sin(pi) expected 0.0 result=", sin(pi))
-print("sin(-pi/2) expected -1.0 result=", sin(-pi / 2))
-print("sin(3pi/2) expected -1.0 result=", sin(3 * pi / 2))
-print("sin(2pi) expected 0.0 result=", sin(2 * pi))
-print("cos(0) expected 1.0 result=", cos(0.0))
-print("cos(pi/2) expected 0.0 result=", cos(pi / 2))
-print("cos(pi) expected -1.0 result=", cos(pi))
-print("cos(-pi/2) expected 0.0 result=", cos(-pi / 2))
-print("cos(3pi/2) expected 0.0 result=", cos(3 * pi / 2))
-print("cos(2pi) expected 1.0 result=", cos(2 * pi))
-print("tan(0) expected 0.0 result=", tan(0.0))
-print("tan(pi/4) expected 1.0 result=", tan(pi / 4))
-print("tan(-pi/4) expected -1.0 result=", tan(-pi / 4))
-print("tan(pi) expected 0.0 result=", tan(pi))
-print("atan(0) expected 0.0 result=", atan(0.0))
-print("atan(1) expected 0.785... result=", atan(1.0))
-print("atan(-1) expected -0.785... result=", atan(-1.0))
-print("atan(1e10) expected 1.570... result=", atan(1e10))
-print("atan2(1,1) expected 0.785... result=", atan2(1.0, 1.0))
-print("atan2(1,-1) expected 2.356... result=", atan2(1.0, -1.0))
-print("atan2(-1,-1) expected -2.356... result=", atan2(-1.0, -1.0))
-print("atan2(-1,1) expected -0.785... result=", atan2(-1.0, 1.0))
-print("atan2(1,0) expected 1.570... result=", atan2(1.0, 0.0))
-print("atan2(-1,0) expected -1.570... result=", atan2(-1.0, 0.0))
+for i in range(-32, 33):
+    angle = i * (math.pi / 8.0)
+    expected = math.cos(angle)
+    result = cos(angle)
+    print(f"cos({i}pi/8) expected={expected: .4f} result={result: .4f}")
+    
+print("\n")
+for i in range(-32, 33):
+    angle = i * (math.pi / 8.0)
+    expected = math.tan(angle)
+    result = tan(angle)
+    print(f"tan({i}pi/8) expected={expected: .4f} result={result: .4f}")
+    
+print("\n")
+test_values = [-10.0, -2.0, -1.0, -0.5, -0.1, 0.0, 0.1, 0.5, 1.0, 2.0, 10.0]
+for x in test_values:
+    expected = math.atan(x)
+    result = atan(x)
+    print(f"atan({x:5.1f}) expected={expected: .4f} result={result: .4f}")
+        
+print("\n")
+test_points = [
+    ( 0.0,  1.0),  # Positive X axis (0)
+    ( 1.0,  1.0),  # Quadrant 1 (45 deg)
+    ( 1.0,  0.0),  # Positive Y axis (90 deg)
+    ( 1.0, -1.0),  # Quadrant 2 (135 deg)
+    ( 0.0, -1.0),  # Negative X axis (180 deg)
+    (-1.0, -1.0),  # Quadrant 3 (-135 deg)
+    (-1.0,  0.0),  # Negative Y axis (-90 deg)
+    (-1.0,  1.0),  # Quadrant 4 (-45 deg)
+    ( 0.0,  0.0)]   # Origin (0)
+for y, x in test_points:
+    expected = math.atan2(y, x)
+    result = atan2(y, x)
+    print(f"atan2(y={y:5.1f}, x={x:5.1f}) expected={expected: .4f} result={result: .4f}")
+    
+    
+    
+    
+    
+    
+print("\n")
 print("log(1) expected 0.0 result=", log(1.0))
 print("log(e) expected 1.0 result=", log(2.718281828459045))
 print("log(2) expected 0.693... result=", log(2.0))
