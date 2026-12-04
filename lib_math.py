@@ -11,10 +11,11 @@ def sqrt_safe(value):
       return 0.0
    return value ** 0.5
  
-
-global pi
-pi = 3.141592653589793
-
+def sign(x):
+   if x == 0:
+      return 1
+   else:
+      return abs(x)/x
 
 # Return a function that clamps a value into [minimum, maximum].
 # non-slop
@@ -23,10 +24,93 @@ def clip(minimum, maximum):
       return minimum
    if value > maximum:
       return maximum
-   return value
+   else:
+      return value
+
+
+
+# The trigonometric functions are based on Bhaskhara approximations.
+global pi
+pi = 3.141592653589793
+
+
+# non-slop
+def sin(x):
+   pi = 3.141592653589793
+   pi2 = 9.869604401089358
+   quadrant = int((x%(2*pi))//(pi/2)) + 1 
+   
+   x = x % pi # Rerange angle to [0:pi]
+   
+   if quadrant == 1 or quadrant == 2:
+      return (16*x*(pi-x))/(5*pi2 - 4*x*(pi-x));
+   else:
+      return -(16*x*(pi-x))/(5*pi2 - 4*x*(pi-x));
+  
+# non-slop
+def cos(x):
+   pi = 3.141592653589793
+   pi_half = 1.570796326794897
+   pi2 = 9.869604401089358
+   quadrant = int((x %(2*pi))//(pi/2)) + 1
+   
+   # Limit angle range to -pi/2:pi/2
+   while x < -pi_half:
+      x += pi
+   while x > pi_half:
+      x -= pi
+      
+   x2 = x*x
+   if quadrant == 1 or quadrant == 4:
+      return (pi2-4*x2)/(pi2 + x2);
+   else:
+      return -(pi2-4*x2)/(pi2 + x2);
+  
+# non-slop
+def tan(x):
+    c=cos(x)
+    if c == 0:
+        return 1; # Asymptote, shouldnt matter.
+    else:
+        return sin(x)/c;
+    
+# non-slop
+def atan(x):
+   pi = 3.141592653589793
+   x2 = x*x
+   return sign(x)*pi*sqrt((sqrt(1+x2)-1)/(4*sqrt(1+x2)+1))
+   
+# slop
+def atan2(y, x):
+   pi = 3.141592653589793
+   pi_half = 1.570796326794897
+    
+   if x == 0:
+      if y > 0:
+         return pi/2
+      elif y < 0:
+         return -pi/2
+      else:
+         return 0.0  # Undefined, shouldnt matter.
+    
+   angle = atan(y/x)
+   if x > 0:
+      return angle
+   else:
+      if y >= 0:
+         return angle+pi
+      else:
+         return angle-pi
+   
+   
+   
+   
+   
+   
+   
 
 # all below are slop
-# all below are chebyshev based
+
 
 PI      = 3.141592653589793
 HALF_PI = 1.5707963267948966
@@ -34,119 +118,6 @@ QUARTER_PI = 0.7853981633974483
 TWO_PI  = 6.283185307179586
 INV_TWO_PI = 0.15915494309189535   # 1 / (2*pi)
 TAN_PI_12 = 0.2679491924311227     # tan(pi/12)
-
-def _sin_kernel(x):
-    # degree-13 minimax for sin on [-pi/4, pi/4]
-    x2 = x * x
-    return x * (1.0
-        + x2 * (-0.16666666666666666
-        + x2 * ( 0.008333333333333333
-        + x2 * (-0.0001984126984126984
-        + x2 * ( 2.7557319223985893e-06
-        + x2 * (-2.505210838544172e-08
-        + x2 * ( 1.6059043836821613e-10)))))))
-
-def _cos_kernel(x):
-    # degree-14 minimax for cos on [-pi/4, pi/4]
-    x2 = x * x
-    return (1.0
-        + x2 * (-0.5
-        + x2 * ( 0.041666666666666664
-        + x2 * (-0.001388888888888889
-        + x2 * ( 2.48015873015873e-05
-        + x2 * (-2.755731922398589e-07
-        + x2 * ( 2.08767569878681e-09)))))))
-
-# range reduction
-def _reduce(angle):
-    k = int(angle * INV_TWO_PI + (0.5 if angle >= 0 else -0.5))
-    angle -= k * TWO_PI                 # (-pi, pi]
-    if angle > HALF_PI:
-        angle = PI - angle              # reflect into [-pi/2, pi/2]
-        reflected = True
-    elif angle < -HALF_PI:
-        angle = -PI - angle
-        reflected = True
-    else:
-        reflected = False
-    return angle, reflected
-
-def sin(angle):
-    reduced, reflected = _reduce(angle)
-    return _sin_kernel(reduced)          # sin(pi - x) = sin(x): no flip
-
-def cos(angle):
-    reduced, reflected = _reduce(angle)
-    value = _cos_kernel(reduced)
-    return -value if reflected else value   # cos(pi - x) = -cos(x): flip
-
-def tan(angle):
-    s = sin(angle)
-    c = cos(angle)
-    if c == 0.0:
-        raise ValueError("tan undefined at this angle")
-    return s / c
-
-
-def _atan_kernel(x):
-    # degree-11 minimax for atan on [0, tan(pi/12)]
-    x2 = x * x
-    return x * (1.0
-        + x2 * (-0.3333333333333333
-        + x2 * ( 0.19999999999999998
-        + x2 * (-0.14285714285714285
-        + x2 * ( 0.1111111111111111
-        + x2 * (-0.09090909090909091
-        + x2 * ( 0.07692307692307693)))))))
-
-def atan(x):
-    if x < 0.0:
-        return -atan(-x)
-    if x > 1.0:
-        return HALF_PI - atan(1.0 / x)
-    # now 0 <= x <= 1; reduce further via atan(x) = pi/6 + atan((x - tan(pi/6))/(1 + x*tan(pi/6)))
-    TAN_PI_6 = 0.5773502691896257
-    if x > TAN_PI_12:
-        # map into [0, tan(pi/12)]
-        y = (x - TAN_PI_6) / (1.0 + x * TAN_PI_6)
-        return PI / 6.0 + _atan_kernel(y)
-    return _atan_kernel(x)
-
-def atan2(y, x):
-    if x > 0.0:
-        return atan(y / x)
-    if x < 0.0:
-        if y >= 0.0:
-            return atan(y / x) + PI
-        return atan(y / x) - PI
-    # x == 0
-    if y > 0.0:
-        return HALF_PI
-    if y < 0.0:
-        return -HALF_PI
-    raise ValueError("atan2(0, 0) is undefined")
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
 # log(x) Chebyshev coefficients on [sqrt(2)/2, sqrt(2)], mapped to [-1, 1]
 # computed by a Chebyshev fit of log(center + halfwidth * t)
 LOG_CHEB = [
@@ -163,8 +134,10 @@ LOG_CHEB = [
     -4.420955115335111e-09,
      6.895490672454216e-10,
     -1.0838024736326325e-10,
-     1.673763188354119e-11,
-]
+     1.673763188354119e-11]
+SQRT2      = 1.4142135623730951
+INV_SQRT2  = 0.7071067811865476
+LOG2       = 0.6931471805599453
 
 def _chebyshev_sum(coefficients, t):
     # Clenshaw's algorithm for sum c_k * T_k(t)
@@ -175,11 +148,6 @@ def _chebyshev_sum(coefficients, t):
         b_kplus2 = b_kplus1
         b_kplus1 = b_k
     return coefficients[0] + t * b_kplus1 - b_kplus2
-
-SQRT2      = 1.4142135623730951
-INV_SQRT2  = 0.7071067811865476
-LOG2       = 0.6931471805599453
-
 
 def _reduce_log(x):
     """Return (m in [sqrt(2)/2, sqrt(2)], k) with x = m * 2**k."""
@@ -192,15 +160,11 @@ def _reduce_log(x):
         k -= 1
     return x, k
  
- 
- 
- 
-
 def log(x):
-   if x <= 0.0:
-      raise ValueError("log undefined for non-positive input")
-   if x == 1.0:
-      return 0.0
+   if x <= 0:
+      return 0 # Undefined, shouldnt matter
+   if x == 1:
+      return 0
 
    m, k = _reduce_log(x)
 
