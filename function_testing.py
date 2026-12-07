@@ -221,7 +221,7 @@ def test_bad_result_detection(i: int):
         return
 
 
-def run_all_cases(n: int = 30):
+def test_all_lib_matrix(n: int = 30):
     cases = [
         ("matrix_of_zeros", test_matrix_of_zeros),
         ("matrix_norm", test_matrix_norm),
@@ -240,7 +240,7 @@ def run_all_cases(n: int = 30):
 
     total_passed = 0
     total_failed = 0
-
+    print("lib_matrix functions test: ---------------------------------------------------------------")
     for case_name, case_fn in cases:
         case_passed = 0
         case_failed = []
@@ -261,105 +261,106 @@ def run_all_cases(n: int = 30):
     print(f"\nPodsumowanie: {total_passed} OK, {total_failed} błędów (po {n} iteracji na każdy case).")
 
 
-# Random testing:
-print("\n")
-for i in range(10):
-   print("random(): ",random())
-for i in range(10):
-   print("random_uniform():",random_uniform())
-for i in range(10):
-   print("random_gaussian():",random_gaussian())
+# # Random testing:
+# print("\n")
+# for i in range(10):
+#    print("random(): ",random())
+# for i in range(10):
+#    print("random_uniform():",random_uniform())
+# for i in range(10):
+#    print("random_gaussian():",random_gaussian())
    
-# Jacobi testing:
-print("\n")
-M1 = [[1,2],[3,4]]
-ATA = matrix_multiply(matrix_transpose(M1), M1)   # [[10,14],[14,20]] is symmetric 
-e, E = jacobi(ATA)
-print(jacobi_check(ATA, e, E)) 
+# # Jacobi testing:
+# print("\n")
+# M1 = [[1,2],[3,4]]
+# ATA = matrix_multiply(matrix_transpose(M1), M1)   # [[10,14],[14,20]] is symmetric 
+# e, E = jacobi(ATA)
+# print(jacobi_check(ATA, e, E)) 
 
-# TODO: na MNIST pokaz jak dziala klasyfikator
-# TODO: assert
-
-
+# # TODO: na MNIST pokaz jak dziala klasyfikator
+# # TODO: assert
 
 
 
-# SVT:
-A = [[1.0, 2.0],
-     [3.0, 4.0],
-     [5.0, 6.0]]
-U, S, Vt = svd(A)
-print("\n")
-print("U:", U)
-print("S:", S)
-print("Vt:", Vt)
-# rebuild check
-recon = matrix_multiply(matrix_multiply(U, matrix_diagonal(S)), Vt)
-error = max(abs(recon[i][j] - A[i][j]) for i in range(len(A)) for j in range(len(A[0])))
+
+
+# # SVT:
+# A = [[1.0, 2.0],
+#      [3.0, 4.0],
+#      [5.0, 6.0]]
+# U, S, Vt = svd(A)
+# print("\n")
+# print("U:", U)
+# print("S:", S)
+# print("Vt:", Vt)
+# # rebuild check
+# recon = matrix_multiply(matrix_multiply(U, matrix_diagonal(S)), Vt)
+# error = max(abs(recon[i][j] - A[i][j]) for i in range(len(A)) for j in range(len(A[0])))
 print("reconstruction error:", error)   # should be ~1e-15
 
 
 
 
-pi = 3.141592653589793
-for i in range(-32, 33):
-    angle = i * (math.pi / 8.0)
-    expected = math.sin(angle)
-    result = sin(angle)
-    print(f"sin({i}pi/8) expected={expected: .4f} result={result: .4f}")
+# pi = 3.141592653589793
+# for i in range(-32, 33):
+#     angle = i * (math.pi / 8.0)
+#     expected = math.sin(angle)
+#     result = sin(angle)
+#     print(f"sin({i}pi/8) expected={expected: .4f} result={result: .4f}")
     
-print("\n")
-for i in range(-32, 33):
-    angle = i * (math.pi / 8.0)
-    expected = math.cos(angle)
-    result = cos(angle)
-    print(f"cos({i}pi/8) expected={expected: .4f} result={result: .4f}")
+# print("\n")
+# for i in range(-32, 33):
+#     angle = i * (math.pi / 8.0)
+#     expected = math.cos(angle)
+#     result = cos(angle)
+#     print(f"cos({i}pi/8) expected={expected: .4f} result={result: .4f}")
     
-print("\n")
-for i in range(-32, 33):
-    angle = i * (math.pi / 8.0)
-    expected = math.tan(angle)
-    result = tan(angle)
-    print(f"tan({i}pi/8) expected={expected: .4f} result={result: .4f}")
+# print("\n")
+# for i in range(-32, 33):
+#     angle = i * (math.pi / 8.0)
+#     expected = math.tan(angle)
+#     result = tan(angle)
+#     print(f"tan({i}pi/8) expected={expected: .4f} result={result: .4f}")
     
-print("\n")
-test_values = [-10.0, -2.0, -1.0, -0.5, -0.1, 0.0, 0.1, 0.5, 1.0, 2.0, 10.0]
-for x in test_values:
-    expected = math.atan(x)
-    result = atan(x)
-    print(f"atan({x:5.1f}) expected={expected: .4f} result={result: .4f}")
+# print("\n")
+# test_values = [-10.0, -2.0, -1.0, -0.5, -0.1, 0.0, 0.1, 0.5, 1.0, 2.0, 10.0]
+# for x in test_values:
+#     expected = math.atan(x)
+#     result = atan(x)
+#     print(f"atan({x:5.1f}) expected={expected: .4f} result={result: .4f}")
         
-print("\n")
-test_points = [
-    ( 0.0,  1.0),  # Positive X axis (0)
-    ( 1.0,  1.0),  # Quadrant 1 (45 deg)
-    ( 1.0,  0.0),  # Positive Y axis (90 deg)
-    ( 1.0, -1.0),  # Quadrant 2 (135 deg)
-    ( 0.0, -1.0),  # Negative X axis (180 deg)
-    (-1.0, -1.0),  # Quadrant 3 (-135 deg)
-    (-1.0,  0.0),  # Negative Y axis (-90 deg)
-    (-1.0,  1.0),  # Quadrant 4 (-45 deg)
-    ( 0.0,  0.0)]   # Origin (0)
-for y, x in test_points:
-    expected = math.atan2(y, x)
-    result = atan2(y, x)
-    print(f"atan2(y={y:5.1f}, x={x:5.1f}) expected={expected: .4f} result={result: .4f}")
+# print("\n")
+# test_points = [
+#     ( 0.0,  1.0),  # Positive X axis (0)
+#     ( 1.0,  1.0),  # Quadrant 1 (45 deg)
+#     ( 1.0,  0.0),  # Positive Y axis (90 deg)
+#     ( 1.0, -1.0),  # Quadrant 2 (135 deg)
+#     ( 0.0, -1.0),  # Negative X axis (180 deg)
+#     (-1.0, -1.0),  # Quadrant 3 (-135 deg)
+#     (-1.0,  0.0),  # Negative Y axis (-90 deg)
+#     (-1.0,  1.0),  # Quadrant 4 (-45 deg)
+#     ( 0.0,  0.0)]   # Origin (0)
+# for y, x in test_points:
+#     expected = math.atan2(y, x)
+#     result = atan2(y, x)
+#     print(f"atan2(y={y:5.1f}, x={x:5.1f}) expected={expected: .4f} result={result: .4f}")
     
     
     
     
     
     
-print("\n")
-print("log(1) expected 0.0 result=", log(1.0))
-print("log(e) expected 1.0 result=", log(2.718281828459045))
-print("log(2) expected 0.693... result=", log(2.0))
-print("log(10) expected 2.302... result=", log(10.0))
-print("log(0.5) expected -0.693... result=", log(0.5))
-print("log(1e10) expected 23.025... result=", log(1e10))
-print("log(1e-10) expected -23.025... result=", log(1e-10))
+# print("\n")
+# print("log(1) expected 0.0 result=", log(1.0))
+# print("log(e) expected 1.0 result=", log(2.718281828459045))
+# print("log(2) expected 0.693... result=", log(2.0))
+# print("log(10) expected 2.302... result=", log(10.0))
+# print("log(0.5) expected -0.693... result=", log(0.5))
+# print("log(1e10) expected 23.025... result=", log(1e10))
+# print("log(1e-10) expected -23.025... result=", log(1e-10))
 
-
+if __name__ == "__main__":
+    test_all_lib_matrix()
 
 
 
