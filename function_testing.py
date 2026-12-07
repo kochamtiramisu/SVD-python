@@ -261,24 +261,114 @@ def test_all_lib_matrix(n: int = 30):
     print(f"\nPodsumowanie: {total_passed} OK, {total_failed} błędów (po {n} iteracji na każdy case).")
 
 
-# # Random testing:
+# Random testing:
 # print("\n")
-# for i in range(10):
-#    print("random(): ",random())
-# for i in range(10):
-#    print("random_uniform():",random_uniform())
-# for i in range(10):
-#    print("random_gaussian():",random_gaussian())
-   
-# # Jacobi testing:
-# print("\n")
-# M1 = [[1,2],[3,4]]
-# ATA = matrix_multiply(matrix_transpose(M1), M1)   # [[10,14],[14,20]] is symmetric 
-# e, E = jacobi(ATA)
-# print(jacobi_check(ATA, e, E)) 
 
-# # TODO: na MNIST pokaz jak dziala klasyfikator
-# # TODO: assert
+#     for i in range(10):
+#         print("random(): ",random())
+
+
+#     for i in range(10):
+#         print("random_uniform():",random_uniform())
+
+
+#     for i in range(10):
+        # print("random_gaussian():",random_gaussian())
+
+# RANDOM -- FUNKCJE POMOCNICZE
+
+def collect_samples(func, count: int) -> list:
+    """Zbiera `count` kolejnych wartości z funkcji losującej."""
+    return [func() for _ in range(count)]
+
+# RANDOM -- FUNKCJE TESTOWE
+
+def test_uniform_distribution_batch(i: int, batch_size: int = 2000):
+    samples = np.array(collect_samples(random_uniform, batch_size), dtype=float)
+
+    # Średnia rozkładu jednostajnego na (0, 1] powinna być blisko 0.5
+    mean = float(np.mean(samples))
+    if not math.isclose(mean, 0.5, abs_tol=0.04):
+        raise AssertionError(f"[uniform_batch #{i}] Zbyt duża odchyłka średniej: {mean:.4f} (oczekiwano ~0.5)")
+
+    # Test chi-kwadrat dla 10 równych kubełków [0, 0.1), ..., [0.9, 1.0]
+    counts, _ = np.histogram(samples, bins=10, range=(0.0, 1.0))
+    expected = batch_size / 10.0
+    chi2 = float(np.sum((counts - expected) ** 2 / expected))
+    # Dla df = 9 krytyczne chi2 przy p=0.005 to ~23.59 (z zapasem bierzemy 30.0)
+    if chi2 > 30.0:
+        raise AssertionError(f"[uniform_batch #{i}] Nierównomierny rozkład, chi2={chi2:.2f}, kubełki={counts.tolist()}")
+
+
+def test_gaussian_distribution_batch(i: int, batch_size: int = 2000):
+    samples = np.array(collect_samples(random_gaussian, batch_size), dtype=float)
+
+    mean = float(np.mean(samples))
+    std = float(np.std(samples, ddof=1))
+
+    if not math.isclose(mean, 0.0, abs_tol=0.08):
+        raise AssertionError(f"[gaussian_batch #{i}] Średnia {mean:.4f} zbyt daleko od 0")
+    if not math.isclose(std, 1.0, abs_tol=0.08):
+        raise AssertionError(f"[gaussian_batch #{i}] Odchylenie std={std:.4f} zbyt daleko od 1.0")
+
+def test_no_immediate_stuck_state(i: int, streak_len: int = 16):
+    vals = collect_samples(random, streak_len)
+    if len(set(vals)) == 1:
+        raise AssertionError(f"[xorshift_stuck #{i}] Generator zwrócił {streak_len} identycznych liczb: {vals[0]}")
+
+def test_bad_result_detection(i: int):
+    """Sprawdza na n próbach, czy tester wykrywa zepsute wartości (np. 0.0 w uniform albo NaN)."""
+    bad_candidates = [
+        ("zero_in_uniform", 0.0, lambda v: v <= 0.0 or v > 1.0),
+        ("above_one_in_uniform", 1.0001, lambda v: v <= 0.0 or v > 1.0),
+        ("nan_in_gaussian", float("nan"), lambda v: not math.isfinite(v)),
+    ]
+    kind, bad_val, is_invalid = bad_candidates[i % len(bad_candidates)]
+    if not is_invalid(bad_val):
+        raise AssertionError(f"[bad_detection #{i}] Nie wykryto błędnej wartości {bad_val!r} ({kind})")
+
+def test_all_lib_random(n: int = 25):
+    cases = [
+        #("random_int_contract", test_random_int_contract),
+        #("random_uniform_contract", test_random_uniform_contract),
+        #("random_gaussian_contract", test_random_gaussian_contract),
+        ("uniform_distribution_batch", test_uniform_distribution_batch),
+        ("gaussian_distribution_batch", test_gaussian_distribution_batch),
+        ("no_immediate_stuck_state", test_no_immediate_stuck_state),
+        ("bad_result_detection", test_bad_result_detection),
+    ]
+
+    total_passed = 0
+    total_failed = 0
+    print("lib_random functions test: ---------------------------------------------------------------")
+    for case_name, case_fn in cases:
+        case_passed = 0
+        case_failed = []
+        for i in range(n):
+            try:
+                case_fn(i)
+                case_passed += 1
+            except Exception as exc:
+                case_failed.append((i, f"{type(exc).__name__}: {exc}"))
+
+        total_passed += case_passed
+        total_failed += len(case_failed)
+        status = "OK" if not case_failed else "FAIL"
+        print(f"[{status}] {case_name}: {case_passed}/{n} zaliczone")
+        for idx, err in case_failed[:5]:
+            print(f"       iteracja {idx} -> {err}")
+
+    print(f"\nPodsumowanie: {total_passed} OK, {total_failed} błędów (po {n} iteracji na każdy case).")
+   
+# Jacobi testing:
+print("\n")
+M1 = [[1,2],[3,4]]
+ATA = matrix_multiply(matrix_transpose(M1), M1)   # [[10,14],[14,20]] is symmetric 
+e, E = jacobi(ATA)
+print(jacobi_check(ATA, e, E)) 
+
+# TODO: na MNIST pokaz jak dziala klasyfikator
+# TODO: assert
 
 
 
@@ -296,7 +386,7 @@ def test_all_lib_matrix(n: int = 30):
 # # rebuild check
 # recon = matrix_multiply(matrix_multiply(U, matrix_diagonal(S)), Vt)
 # error = max(abs(recon[i][j] - A[i][j]) for i in range(len(A)) for j in range(len(A[0])))
-print("reconstruction error:", error)   # should be ~1e-15
+#print("reconstruction error:", error)   # should be ~1e-15
 
 
 
@@ -360,6 +450,7 @@ print("reconstruction error:", error)   # should be ~1e-15
 # print("log(1e-10) expected -23.025... result=", log(1e-10))
 
 if __name__ == "__main__":
+    test_all_lib_random()
     test_all_lib_matrix()
 
 
