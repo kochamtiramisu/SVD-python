@@ -1,6 +1,6 @@
 # `import *` may cause issues later
 from lib_matrix import * 
-from lib_random import *
+#from lib_random import *
 from lib_jacobi import *
 from lib_math import *
 
@@ -39,14 +39,42 @@ def svd_build_left_vectors(matrix, V, singular_values, tolerance=1e-12):
  
 # slop
 def svd(matrix):
-   ata = matrix_multiply(matrix_transpose(matrix), matrix)
-   eigenvalues, eigenvectors = jacobi(ata)
-   eigenvalues, eigenvectors = jacobi_sort_descending(eigenvalues, eigenvectors)
-   singular_values = [sqrt_safe(v) for v in eigenvalues]
-   V = eigenvectors
-   Vt = matrix_transpose(V)
-   U = svd_build_left_vectors(matrix, V, singular_values)   # matvec + divide, zero-safe
-   return U, singular_values, Vt
+    # A^T * A = "ATA"
+    ata = matrix_multiply(matrix_transpose(matrix), matrix)
+    # eigenvalues = e
+    # eigenvectors = E
+    eigenvalues, eigenvectors = jacobi(ata)
+    # ! Note 3: The eigenvalues are not necessarily in descending order.
+    # ! This can be achieved by a simple sorting algorithm.
+    # ! We sort both the eigenvalues and the corresponding columns of eigenvectors together.
+    matrix_size = len(eigenvalues)
+    for k in range(matrix_size - 1):
+        max_index = k
+        for l in range(k + 1, matrix_size):
+            if eigenvalues[l] > eigenvalues[max_index]:
+                max_index = l
+        
+        if k != max_index:
+            # Swap eigenvalues
+            eigenvalues[k], eigenvalues[max_index] = eigenvalues[max_index], eigenvalues[k]
+            
+            # Swap columns k and max_index of the eigenvector matrix
+            for row_index in range(matrix_size):
+                eigenvectors[row_index][k], eigenvectors[row_index][max_index] = \
+                    eigenvectors[row_index][max_index], eigenvectors[row_index][k]
+
+    # Calculate singular values (square root of the sorted eigenvalues)
+    singular_values = [sqrt_safe(v) for v in eigenvalues]
+    # V is the sorted eigenvectors matrix
+    V = eigenvectors
+    # Vt is the transpose of V
+    Vt = matrix_transpose(V)
+    # U is built from matrix * V / singular_values
+    U = svd_build_left_vectors(matrix, V, singular_values)
+    return U, singular_values, Vt
+
+
+
 
 # slop
 def svd_approx(U, singular_values, Vt, keep):
