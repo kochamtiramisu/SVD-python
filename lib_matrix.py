@@ -1,10 +1,10 @@
-from lib_math import * # sigmoid 
+from lib_math import * # used for sigmoid()
 
 
 # "Norm" is not "Normalize"
 # Returns a single value
 # non-slop
-def matrix_norm(matrix):
+def matrix_norm(matrix: list[list[float]]) -> float:
    sum = 0
    for row in matrix:
       for value in row:
@@ -14,7 +14,7 @@ def matrix_norm(matrix):
    
    
 # non-slop
-def matrix_multiply(M1,M2):
+def matrix_multiply(M1: list[list[float]], M2: list[list[float]]) -> list[list[float]]:
    if not M1 or not M2:
       raise ValueError("both matrices must be non-empty")
    if not M1[0] or not M2[0]:
@@ -38,7 +38,7 @@ def matrix_multiply(M1,M2):
  
 # For creating placeholder matrices.
 # non-slop
-def matrix_of_zeros(n_rows,n_cols):
+def matrix_of_zeros(n_rows:int, n_cols:int) -> list[list[int]]:
    result = []
    for i in range(n_rows):
       row = []
@@ -49,7 +49,7 @@ def matrix_of_zeros(n_rows,n_cols):
 
    
 # non-slop
-def matrix_transpose(matrix):
+def matrix_transpose(matrix:list[list[float]]) -> list[list[float]]:
     # inversely assigned rows and cols:
     cols_t = len(matrix)
     rows_t = len(matrix[0])
@@ -60,7 +60,7 @@ def matrix_transpose(matrix):
     return transposed
  
 # slop
-def matrix_determinant(M):
+def matrix_determinant(M:list[list[float]]) -> float:
    rows = len(M)
    cols = len(M[0])
    if rows != cols or rows == 0 or cols == 0:
@@ -91,7 +91,7 @@ def matrix_determinant(M):
 
 # aka matrix_scalar_multiply
 # non-slop 
-def matrix_dot_multiplication(M1,M2):
+def matrix_dot_multiplication(M1:list[list[float]], M2:list[list[float]]) -> list[list[float]]:
    if len(M1) != len(M2) or len(M1[0]) != len(M2[0]):
       raise ValueError("matrix dimensions do not match")
    if len(M1) == 0 or len(M1[0]) == 0:
@@ -105,10 +105,12 @@ def matrix_dot_multiplication(M1,M2):
    return result
          
 
+
+
 # pl.wikipedia.org/wiki/Dopelnienie_algebraiczne
 # pl.wikipedia.org/wiki/Macierz_odwrotna
 # slop
-def matrix_inverse(matrix):
+def matrix_inverse(matrix:list[list[float]]) -> list[list[float]]:
     size = len(matrix)
     if any(len(row) != size for row in matrix):
         raise ValueError("matrix must be square")
@@ -125,7 +127,7 @@ def matrix_inverse(matrix):
     return inverse
 
 # non-slop
-def matrix_dot_division(M1,divisor):
+def matrix_dot_division(M1:list[list[float]], divisor:float) -> list[list[float]]:
    if divisor == 0:
       raise ValueError("cannot divide by 0")
    rows = len(M1)
@@ -139,7 +141,7 @@ def matrix_dot_division(M1,divisor):
    return result
 
 # slop
-def matrix_normalize(matrix):
+def matrix_normalize(matrix:list[list[float]]) -> list[list[float]]:
     values = [entry for row in matrix for entry in row] # Unfold the matrix
     largest = max(values)
     return matrix_dot_division(matrix,largest)
@@ -148,14 +150,14 @@ def matrix_normalize(matrix):
 
 # aka `eye` aka `unit` aka `identity`
 # non-slop
-def matrix_identity(size):
+def matrix_identity(size:int) -> list[list[bool]]:
    M = matrix_of_zeros(size,size)
    for i in range(size):
       M[i][i] = 1;
    return M;
  
 # non-slop
-def matrix_diagonal(values):
+def matrix_diagonal(values:list[float]) -> list[list[float]]:
     size = len(values)
     result = matrix_of_zeros(size,size)
     for i in range(size):
@@ -164,35 +166,37 @@ def matrix_diagonal(values):
 
 
 # Multiplies each matrix row by the same vector
-# For each column there is only 1 multiplier
+# so for each column there is only 1 multiplier
 # slop
-def matrix_matvec(matrix, vector):
+def matrix_matvec(matrix:list[list[float]], vector:list[float]) -> list[list[float]]:
     if not matrix or not vector:
         raise ValueError("matrix and vector must be non-empty")
-    
+
     rows = len(matrix)
     cols = len(matrix[0])
     if cols != len(vector):
         raise ValueError(f"cannot multiply: matrix has {cols} columns but vector has {len(vector)} entries")
-    
+
     for row_index, row in enumerate(matrix):
         if len(row) != cols:
             raise ValueError(f"matrix row {row_index} has {len(row)} entries, expected {cols}")
 
-    #return [sum(row[j] * vector[j] for j in range(cols)) for row in matrix]
-    # FIX 1: vector[j][0] extracts the float from the column vector.
-    # FIX 2: Wrap the sum in [ ] so the result is ALSO a column vector, 
-    # which is what the neural network expects for vector addition.
-    return [[sum(row[j] * vector[j][0] for j in range(cols))] for row in matrix]
+    return [sum(row[j] * vector[j] for j in range(cols)) for row in matrix]
+
+
+
+
+
+
 
 # semi-slop
-def matrix_sigmoid(matrix):
-    # Applies the sigmoid function: 1 / (1 + e^(-x)) to every element.
-    # We use two branches to prevent numerical overflow (e.g., e^1000 is too big).
+# Applies the sigmoid function: 1 / (1 + e^(-x)) to every element.
+def matrix_sigmoid(matrix:list[list[float]]) -> list[list[float]]:
     result = []
     for row in matrix:
         new_row = []
         for value in row:
+            # Use 'if' to prevent numerical overflow (e.g., e^1000 is too big).
             if value >= 0:
                 # If x is positive, e^(-x) is small and safe.
                 sigmoid_value = 1.0 / (1.0 + exp(-value))
@@ -204,8 +208,13 @@ def matrix_sigmoid(matrix):
         result.append(new_row)
     return result
  
-def matrix_scalar_multiply(matrix, scalar):
-    # Multiplies every element in the matrix by a single number (float)
+ 
+ 
+ 
+# slop
+# TODO: rename to matrix_scale()
+# Multiplies every element in the matrix by a single float
+def matrix_scalar_multiply(matrix:list[list[float]], scalar:float) -> list[list[float]]:
     result = []
     for row in matrix:
         new_row = []
@@ -214,55 +223,63 @@ def matrix_scalar_multiply(matrix, scalar):
         result.append(new_row)
     return result
  
-# --- Vector Specific Math Helpers ---
-
-def vector_sigmoid(vector):
+ 
+ 
+ 
+# slop
+def vector_sigmoid(vector:list[float]) -> list[float]:
     result = []
     for row in vector:
         result.append([sigmoid(row[0])])
     return result
 
-def vector_sigmoid_prime(vector):
+# slop
+def vector_sigmoid_prime(vector:list[float]) -> list[float]:
     result = []
     for row in vector:
         result.append([sigmoid_prime(row[0])])
     return result
 
-def vector_add(v1, v2):
+# slop
+def vector_add(v1:list[float], v2:list[float]) -> list[float]:
     result = []
     for i in range(len(v1)):
         result.append([v1[i][0] + v2[i][0]])
     return result
 
-def vector_subtract(v1, v2):
+# slop
+def vector_subtract(v1:list[float], v2:list[float]) -> list[float]:
     result = []
     for i in range(len(v1)):
         result.append([v1[i][0] - v2[i][0]])
     return result
 
-def vector_hadamard(v1, v2):
+# slop
+def vector_hadamard(v1:list[float], v2:list[float]) -> list[float]:
     result = []
     for i in range(len(v1)):
         result.append([v1[i][0] * v2[i][0]])
     return result
 
-def vector_scalar_multiply(v, scalar):
+# slop
+def vector_scalar_multiply(v:list[float], scalar:list[float]) -> list[float]:
     result = []
     for i in range(len(v)):
         result.append([v[i][0] * scalar])
     return result
 
-def outer_product(vec1, vec2):
+# slop
+def outer_product(vec1:list[float], vec2:list[float]) -> list[float]:
     result = []
     for i in range(len(vec1)):
         row = []
         for j in range(len(vec2)):
-            # vec1[i][0] and vec2[j][0] extract the actual floats
-            row.append(vec1[i][0] * vec2[j][0])
+            row.append(vec1[i] * vec2[j])
         result.append(row)
     return result
 
-def matrix_subtract(m1, m2):
+# slop
+def matrix_subtract(m1:list[float], m2:list[float]) -> list[float]:
     result = []
     for i in range(len(m1)):
         row = []
