@@ -19,7 +19,7 @@ def sign(x):
 
 # Return a function that clamps a value into [minimum, maximum].
 # non-slop
-def clip(minimum, maximum):
+def clip(value, minimum, maximum):
    if value < minimum:
       return minimum
    if value > maximum:

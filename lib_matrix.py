@@ -77,7 +77,7 @@ def matrix_determinant(M):
    # can be done using .pop
    for col in range(cols):
       minor = []
-      for row in matrix[1:]:                # skip the first row
+      for row in M[1:]:                # skip the first row
          minor.append(row[:col] + row[col+1:])  # grab left and right of the column
         
       if col % 2 == 0:
@@ -169,21 +169,17 @@ def matrix_diagonal(values):
 def matrix_matvec(matrix, vector):
     if not matrix or not vector:
         raise ValueError("matrix and vector must be non-empty")
-    
+
     rows = len(matrix)
     cols = len(matrix[0])
     if cols != len(vector):
         raise ValueError(f"cannot multiply: matrix has {cols} columns but vector has {len(vector)} entries")
-    
+
     for row_index, row in enumerate(matrix):
         if len(row) != cols:
             raise ValueError(f"matrix row {row_index} has {len(row)} entries, expected {cols}")
 
-    #return [sum(row[j] * vector[j] for j in range(cols)) for row in matrix]
-    # FIX 1: vector[j][0] extracts the float from the column vector.
-    # FIX 2: Wrap the sum in [ ] so the result is ALSO a column vector, 
-    # which is what the neural network expects for vector addition.
-    return [[sum(row[j] * vector[j][0] for j in range(cols))] for row in matrix]
+    return [sum(row[j] * vector[j] for j in range(cols)) for row in matrix]
 
 # semi-slop
 def matrix_sigmoid(matrix):

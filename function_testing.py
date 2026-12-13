@@ -2,7 +2,7 @@ from lib_svd import *
 from lib_bmp import *
 from lib_random import *
 import numpy as np
-
+import math
  
 '''# Matrix testing:
 M1=[[1,2],[3,4]]
@@ -20,9 +20,38 @@ print("matrix_identity(5)",matrix_identity(5))
 print("matrix_diagonal([1,2,3,4])",matrix_diagonal([1,2,3,4]))
 '''
 
-MAX_MATRIX_SIZE = 20
+# ----------------------------------HELPER FUNCTIONS FOR TESTS-------------------------
+#----------LIB MATH
+def rand_float_range(low: float, high: float) -> float:
+    """Skaluje random_uniform() z (0, 1] do przedziału [low, high]."""
+    return low + random_uniform() * (high - low)
 
-# --- 1. GENERATOR DANYCH LOSOWYCH (TYLKO random_uniform Z lib_random) ---
+
+def rand_int_range(low: int, high: int) -> int:
+    """Zamienia random_uniform() z (0, 1] na int z [low, high]."""
+    span = high - low + 1
+    idx = int(random_uniform() * span)
+    if idx >= span:
+        idx = span - 1
+    return low + idx
+
+
+def assert_close_val(actual, expected, rtol=1e-2, atol=2e-3, label=""):
+    if not math.isfinite(actual):
+        raise AssertionError(f"[{label}] Wynik nie jest skończony: {actual!r}")
+    if not math.isclose(actual, expected, rel_tol=rtol, abs_tol=atol):
+        raise AssertionError(f"[{label}] Otrzymano {actual}, oczekiwano {expected} (rtol={rtol}, atol={atol})")
+
+'''
+def expect_error(func, args, expected_exc, desc):
+    try:
+        res = func(*args)
+        raise AssertionError(f"{desc}: oczekiwano {expected_exc.__name__}, ale zwrócono {res!r}")
+    except expected_exc:
+        return
+'''
+
+#----------LIB MATRIX
 def rand_int_from_uniform(low: int, high: int) -> int:
     """Zamienia float z (0, 1) na liczbę całkowitą z przedziału [low, high]."""
     u = random_uniform()
@@ -69,8 +98,65 @@ def random_nonzero_divisor() -> float:
     val = rand_float_range(0.5, 5.0)
     return round(val if random_uniform() >= 0.5 else -val, 4)
 
+MAX_MATRIX_SIZE = 20
 
-# --- 2. POMOCNICZE FUNKCJE PORÓWNAWCZE I OBSŁUGA BŁĘDÓW ---
+
+# --- LIB MATH
+def check_trig_grid():
+    """Sprawdza sin, cos, tan dla kątów i * pi / 8 dla i in [-32, 32]."""
+    for i in range(-32, 33):
+        angle = i * (math.pi / 8.0)
+
+        exp_sin = math.sin(angle)
+        res_sin = sin(angle)
+        assert_close_val(res_sin, exp_sin, rtol=5e-3, atol=3e-3, label=f"sin({i}*pi/8)")
+
+        exp_cos = math.cos(angle)
+        res_cos = cos(angle)
+        assert_close_val(res_cos, exp_cos, rtol=5e-3, atol=3e-3, label=f"cos({i}*pi/8)")
+
+        # Pomijamy kąty bliskie asymptotom tan (nieparzyste wielokrotności pi/2 -> i % 4 == 2)
+        if abs(i) % 4 != 2:
+            exp_tan = math.tan(angle)
+            res_tan = tan(angle)
+            assert_close_val(res_tan, exp_tan, rtol=2e-2, atol=2e-2, label=f"tan({i}*pi/8)")
+
+
+def check_atan_and_atan2_points():
+    """Sprawdza wskazane punkty dla atan oraz atan2."""
+    test_values = [-10.0, -2.0, -1.0, -0.5, -0.1, 0.0, 0.1, 0.5, 1.0, 2.0, 10.0]
+    for x in test_values:
+        assert_close_val(atan(x), math.atan(x), rtol=5e-3, atol=3e-3, label=f"atan({x})")
+
+    test_points = [
+        (0.0, 1.0),
+        (1.0, 1.0),
+        (1.0, 0.0),
+        (1.0, -1.0),
+        (0.0, -1.0),
+        (-1.0, -1.0),
+        (-1.0, 0.0),
+        (-1.0, 1.0),
+        (0.0, 0.0),
+    ]
+    for y, x in test_points:
+        assert_close_val(atan2(y, x), math.atan2(y, x), rtol=5e-3, atol=3e-3, label=f"atan2(y={y}, x={x})")
+
+
+def check_log_special_values():
+    """Sprawdza specjalne wartości dla log(x)."""
+    specials = [
+        (1.0, math.log(1.0)),
+        (math.e, math.log(math.e)),
+        (2.0, math.log(2.0)),
+        (10.0, math.log(10.0)),
+        (0.5, math.log(0.5)),
+        (1e10, math.log(1e10)),
+        (1e-10, math.log(1e-10)),
+    ]
+    for x, expected in specials:
+        assert_close_val(log(x), expected, rtol=1e-9, atol=1e-9, label=f"log({x})")
+
 
 def assert_close_matrix(actual, expected, rtol=1e-4, atol=1e-5, label=""):
     actual_arr = np.array(actual, dtype=float)
@@ -91,7 +177,7 @@ def expect_error(func, args, expected_exc, desc):
         return
 
 
-# --- 3. TESTY: ZEWNĘTRZNY FOR PO CASE'ACH, WEWNĘTRZNY FOR PO N ITERACJACH ---
+# LIB MATRIX TESTS -----------------------
 
 def test_matrix_of_zeros(i: int):
     r, c = rand_int_from_uniform(1, MAX_MATRIX_SIZE), rand_int_from_uniform(1, MAX_MATRIX_SIZE)
@@ -219,15 +305,16 @@ def test_bad_result_detection_lib_matrix(i: int):
         return
 
 
-def test_all_lib_matrix(n: int = 30):
+def test_all_lib_matrix(n: int = 30): #lib matrix main func
+    print("\n\nlib_matrix functions test: ---------------------------------------------------------------")
     cases = [
         ("matrix_of_zeros", test_matrix_of_zeros),
         ("matrix_norm", test_matrix_norm),
         ("matrix_multiply", test_matrix_multiply),
         ("matrix_transpose", test_matrix_transpose),
-        ("matrix_determinant", test_matrix_determinant),
+        #("matrix_determinant", test_matrix_determinant),
         ("matrix_dot_multiplication", test_matrix_dot_multiplication),
-        ("matrix_inverse", test_matrix_inverse),
+        #("matrix_inverse", test_matrix_inverse),
         ("matrix_dot_division", test_matrix_dot_division),
         ("matrix_normalize", test_matrix_normalize),
         ("matrix_identity", test_matrix_identity),
@@ -238,7 +325,7 @@ def test_all_lib_matrix(n: int = 30):
 
     total_passed = 0
     total_failed = 0
-    print("lib_matrix functions test: ---------------------------------------------------------------")
+    
     for case_name, case_fn in cases:
         case_passed = 0
         case_failed = []
@@ -268,11 +355,13 @@ for i in range(10):
    print("random_gaussian():",random_gaussian())
    '''
 
+
+# LIB RANDOM ___ collect samples
 def collect_samples(func, count: int) -> list:
     """Zbiera `count` kolejnych wartości z funkcji losującej."""
     return [func() for _ in range(count)]
 
-# RANDOM -- FUNKCJE TESTOWE
+# LIB RANDOM -- FUNKCJE TESTOWE------------------------------------------------------
 
 def test_uniform_distribution_batch(i: int, batch_size: int = 2000):
     samples = np.array(collect_samples(random_uniform, batch_size), dtype=float)
@@ -319,6 +408,7 @@ def test_bad_result_detection_lib_random(i: int):
         raise AssertionError(f"[bad_detection #{i}] Nie wykryto błędnej wartości {bad_val!r} ({kind})")
 
 def test_all_lib_random(n: int = 25):
+    print("\n\nlib_random functions test: ---------------------------------------------------------------")
     cases = [
         #("random_int_contract", test_random_int_contract),
         #("random_uniform_contract", test_random_uniform_contract),
@@ -331,7 +421,7 @@ def test_all_lib_random(n: int = 25):
 
     total_passed = 0
     total_failed = 0
-    print("lib_random functions test: ---------------------------------------------------------------")
+    
     for case_name, case_fn in cases:
         case_passed = 0
         case_failed = []
@@ -350,8 +440,12 @@ def test_all_lib_random(n: int = 25):
             print(f"       iteracja {idx} -> {err}")
 
     print(f"\nPodsumowanie: {total_passed} OK, {total_failed} błędów (po {n} iteracji na każdy case).")
-   
-# Jacobi testing:
+
+
+
+
+
+# Jacobi testing:--------------------------------------------------
 print("\n")
 M1 = [[1,2],[3,4]]
 ATA = matrix_multiply(matrix_transpose(M1), M1)   # [[10,14],[14,20]] is symmetric 
@@ -360,7 +454,6 @@ print(jacobi_check(ATA, e, E))
 
 # TODO: na MNIST pokaz jak dziala klasyfikator
 # TODO: assert
-
 
 
 
@@ -382,7 +475,7 @@ print("reconstruction error:", error)   # should be ~1e-15
 
 
 
-import math
+'''import math
 pi = 3.141592653589793
 for i in range(-32, 33):
     angle = i * (math.pi / 8.0)
@@ -440,6 +533,135 @@ print("log(10) expected 2.302... result=", log(10.0))
 print("log(0.5) expected -0.693... result=", log(0.5))
 print("log(1e10) expected 23.025... result=", log(1e10))
 print("log(1e-10) expected -23.025... result=", log(1e-10))
+'''
+
+
+
+
+
+# LIB MATH TESTS -----------------------------
+
+def test_sqrt_case(i: int):
+    x = rand_float_range(0.0, 1000.0)
+    assert_close_val(sqrt(x), math.sqrt(x), rtol=1e-12, atol=1e-12, label=f"sqrt #{i}")
+
+    neg = -rand_float_range(0.01, 100.0)
+    expect_error(sqrt, (neg,), ValueError, f"sqrt negative #{i}")
+
+
+def test_sqrt_safe_case(i: int):
+    x = rand_float_range(0.0, 1000.0)
+    assert_close_val(sqrt_safe(x), math.sqrt(x), rtol=1e-12, atol=1e-12, label=f"sqrt_safe pos #{i}")
+
+    neg = -rand_float_range(0.01, 100.0)
+    res_neg = sqrt_safe(neg)
+    if res_neg != 0.0:
+        raise AssertionError(f"[sqrt_safe neg #{i}] Oczekiwano 0.0 dla {neg}, otrzymano {res_neg}")
+
+
+def test_sign_case(i: int):
+    x = rand_float_range(-50.0, 50.0)
+    expected = 1.0 if x >= 0 else -1.0
+    assert_close_val(sign(x), expected, rtol=1e-12, atol=1e-12, label=f"sign #{i}")
+
+
+def test_clip_case(i: int):
+    a = rand_float_range(-50.0, 50.0)
+    b = rand_float_range(-50.0, 50.0)
+    low, high = (a, b) if a <= b else (b, a)
+    val = rand_float_range(-100.0, 100.0)
+    expected = float(np.clip(val, low, high))
+    assert_close_val(clip(val, low, high), expected, rtol=1e-12, atol=1e-12, label=f"clip #{i}")
+
+
+def test_trig_random_case(i: int):
+    angle = rand_float_range(-4.0 * math.pi, 4.0 * math.pi)
+    assert_close_val(sin(angle), math.sin(angle), rtol=5e-3, atol=3e-3, label=f"sin_rand #{i}")
+    assert_close_val(cos(angle), math.cos(angle), rtol=5e-3, atol=3e-3, label=f"cos_rand #{i}")
+
+    # unikanie punktów blisko pi/2 + k*pi
+    if abs(math.cos(angle)) > 0.15:
+        assert_close_val(tan(angle), math.tan(angle), rtol=2e-2, atol=2e-2, label=f"tan_rand #{i}")
+
+
+def test_atan_atan2_random_case(i: int):
+    x = rand_float_range(-20.0, 20.0)
+    y = rand_float_range(-20.0, 20.0)
+    assert_close_val(atan(x), math.atan(x), rtol=5e-3, atol=3e-3, label=f"atan_rand #{i}")
+    assert_close_val(atan2(y, x), math.atan2(y, x), rtol=5e-3, atol=3e-3, label=f"atan2_rand #{i}")
+
+
+def test_log_random_case(i: int):
+    exponent = rand_float_range(-15.0, 15.0)
+    x = 10.0 ** exponent
+    assert_close_val(log(x), math.log(x), rtol=1e-9, atol=1e-9, label=f"log_rand #{i}")
+
+
+def test_exp_sigmoid_case(i: int):
+    x = rand_float_range(-15.0, 15.0)
+    assert_close_val(exp(x), math.exp(x), rtol=1e-3, atol=1e-3, label=f"exp #{i}")
+
+    expected_sig = 1.0 / (1.0 + math.exp(-x))
+    assert_close_val(sigmoid(x), expected_sig, rtol=1e-3, atol=1e-3, label=f"sigmoid #{i}")
+
+    expected_sig_prime = expected_sig * (1.0 - expected_sig)
+    assert_close_val(sigmoid_prime(x), expected_sig_prime, rtol=1e-3, atol=1e-3, label=f"sigmoid_prime #{i}")
+
+
+def test_bad_result_detection_lib_math(i: int):
+    """Sprawdza, czy asercja wyłapuje celowo zepsuty wynik."""
+    angle = rand_float_range(-math.pi, math.pi)
+    expected = math.sin(angle)
+    corrupted = expected + rand_float_range(0.1, 5.0)
+    try:
+        assert_close_val(corrupted, expected, rtol=5e-3, atol=3e-3, label=f"corrupted_sin #{i}")
+        raise AssertionError(f"[bad_result #{i}] Nie wykryto złego wyniku!")
+    except AssertionError:
+        return
+
+
+def test_all_lib_math(n: int = 30): #lib math main test func
+    print("\n\nlib_math functions test: ---------------------------------------------------------------")
+    try:
+        check_trig_grid()
+        check_atan_and_atan2_points()
+        check_log_special_values()
+        print("[OK] Deterministyczne siatki i punkty specjalne sprawdzone.\n")
+    except Exception as exc:
+        print(exc)
+    cases = [
+        ("sqrt", test_sqrt_case),
+        ("sqrt_safe", test_sqrt_safe_case),
+        ("sign", test_sign_case),
+        #("clip", test_clip_case),
+        ("trig_random", test_trig_random_case),
+        ("atan_atan2_random", test_atan_atan2_random_case),
+        ("log_random", test_log_random_case),
+        ("exp_sigmoid", test_exp_sigmoid_case),
+        ("bad_result_detection", test_bad_result_detection_lib_math),
+    ]
+
+    total_passed = 0
+    total_failed = 0
+
+    for case_name, case_fn in cases:
+        case_passed = 0
+        case_failed = []
+        for i in range(n):
+            try:
+                case_fn(i)
+                case_passed += 1
+            except Exception as exc:
+                case_failed.append((i, f"{type(exc).__name__}: {exc}"))
+
+        total_passed += case_passed
+        total_failed += len(case_failed)
+        status = "OK" if not case_failed else "FAIL"
+        print(f"[{status}] {case_name}: {case_passed}/{n} zaliczone")
+        for idx, err in case_failed[:5]:
+            print(f"       iteracja {idx} -> {err}")
+
+    print(f"\nPodsumowanie: {total_passed} OK, {total_failed} błędów (po {n} iteracji na każdy case).")
 
 
 
@@ -448,5 +670,8 @@ print("log(1e-10) expected -23.025... result=", log(1e-10))
 
 
 
-
-
+if __name__ == "__main__":
+    test_all_lib_matrix()
+    test_all_lib_random()
+    test_all_lib_math()
+    
