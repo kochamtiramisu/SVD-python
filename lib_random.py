@@ -25,6 +25,7 @@ def random_uniform():
    
 # Returns a float value randomly distributed around 0
 # Not perfect due to pseudorandom random() used.
+# float
 # slop
 def random_gaussian():
     global random_state
@@ -34,3 +35,22 @@ def random_gaussian():
     angle = 2.0 * pi * u2
     return radius * cos(angle)
  
+# integer
+# non-slop
+# TODO: check input validity
+#       max<=RANDOM_MASK
+# if RANDOM_MASK of comparable size to `delta` then the distribution becomes skewed.
+def random_ranged(min,max):
+   delta = max - min
+   r = random() % delta # limit range
+   r = r + min # offset by min
+   return r
+    
+    
+    
+    
+    
+    
+    
+    
+    

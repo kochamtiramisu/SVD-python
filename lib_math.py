@@ -30,6 +30,7 @@ def clip(minimum, maximum):
 
 
 # The trigonometric functions are based on Bhaskhara approximations.
+# https://en.wikipedia.org/wiki/Bh%C4%81skara_I%27s_sine_approximation_formula
 global pi
 pi = 3.141592653589793
 
@@ -109,8 +110,10 @@ def atan2(y, x):
    
    
 
-# all below are slop
 
+
+
+# all below are slop
 
 PI      = 3.141592653589793
 HALF_PI = 1.5707963267948966
@@ -178,6 +181,33 @@ def log(x):
 
 
 
+
+
+# semi-slop
+def exp(x):
+    # e^x using a Taylor series (accurate for |x| < 20)
+    if x < 0:
+        return 1.0 / exp(-x)
+    
+    # Taylor series: 1 + x + x^2/2! + x^3/3! ...
+    result = 1.0
+    term = 1.0
+    for i in range(1, 30): # 30 iterations is plenty for float precision
+        term *= x / i
+        result += term
+    return result
+
+def sigmoid(z):
+    # Sigmoid activation function
+    if z >= 0:
+        return 1.0 / (1.0 + exp(-z))
+    else:
+        return exp(z) / (1.0 + exp(z))
+
+def sigmoid_prime(z):
+    # Derivative of sigmoid
+    s = sigmoid(z)
+    return s * (1.0 - s)
 
 
 
