@@ -1,5 +1,6 @@
 from lib_svd import *
 
+# slop
 def bmp_load(filename):
     # Read a BMP file (8-bit grayscale or 24-bit color) from disk.
     # Returns: (red, green, blue, width, height)
@@ -60,6 +61,7 @@ def bmp_load(filename):
     return red, green, blue, width, height
 
 
+# slop
 def bmp_save(filename, red, green, blue, width, height):
     # Write a 24-bit uncompressed BMP file to disk.
     # width and height ARE necessary: the function has no way to know the
@@ -104,7 +106,7 @@ def bmp_save(filename, red, green, blue, width, height):
         
         
         
-        
+# slop
 def compress_image(red, green, blue, keep):
     # Compress a color image by running SVD on each channel independently,
     # keeping only the top `keep` singular values, and rebuilding each channel.
