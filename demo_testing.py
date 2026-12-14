@@ -11,20 +11,20 @@ from lib_svd import *
 # ==========================================
 # MINIMUM HELPER FUNCTIONS
 # ==========================================
-# TODO: move to lib_...
 
-def matrix_random(rows, cols, low=-10.0, high=10.0):
+# This function must use the external random() not defined in lib_random.
+def matrix_random_native(rows:int, cols:int, low:float=-10.0, high:float=10.0) -> list[list[float]]:
     return [[py_random.uniform(low, high) for _ in range(cols)] for _ in range(rows)]
 
-def compare_numbers(a, b, tol=1e-3):
+def compare_numbers(a:float, b:float, tol:float=1e-3) -> bool:
     return abs(a - b) <= tol
 
-def compare_vectors(A, B, tol=1e-3):
+def compare_vectors(A:list[float], B:list[float], tol:float=1e-3) -> bool:
     if len(A) != len(B):
         return False
     return all(abs(a - b) <= tol for a, b in zip(A, B))
 
-def compare_matrices(A, B, tol=1e-3):
+def compare_matrices(A:list[list[float]], B:list[list[float]], tol:float=1e-3) -> bool:
     if len(A) != len(B) or len(A[0]) != len(B[0]):
         return False
     for i in range(len(A)):
@@ -170,7 +170,7 @@ if passed: print(f"matrix_identity passed (error <= {tol})")
 passed = True
 tol = 1e-3
 for _ in range(10):
-    m = matrix_random(3, 4)
+    m = matrix_random_native(3, 4)
     if not compare_matrices(matrix_transpose(m), np.array(m).T.tolist(), tol):
         passed = False
         print(f"matrix_transpose failed")
@@ -181,7 +181,7 @@ if passed: print(f"matrix_transpose passed (error <= {tol})")
 passed = True
 tol = 1e-3
 for _ in range(10):
-    m = matrix_random(3, 3)
+    m = matrix_random_native(3, 3)
     expected = np.linalg.norm(np.array(m), 'fro')
     if not compare_numbers(matrix_norm(m), expected, tol):
         passed = False
@@ -193,8 +193,8 @@ if passed: print(f"matrix_norm passed (error <= {tol})")
 passed = True
 tol = 1e-3
 for _ in range(10):
-    m1 = matrix_random(3, 4)
-    m2 = matrix_random(4, 2)
+    m1 = matrix_random_native(3, 4)
+    m2 = matrix_random_native(4, 2)
     expected = (np.array(m1) @ np.array(m2)).tolist()
     if not compare_matrices(matrix_multiply(m1, m2), expected, tol):
         passed = False
@@ -206,8 +206,8 @@ if passed: print(f"matrix_multiply passed (error <= {tol})")
 passed = True
 tol = 1e-3
 for _ in range(10):
-    m1 = matrix_random(2, 3)
-    m2 = matrix_random(2, 3) # Invalid dimensions
+    m1 = matrix_random_native(2, 3)
+    m2 = matrix_random_native(2, 3) # Invalid dimensions
     try:
         matrix_multiply(m1, m2)
         passed = False
@@ -221,7 +221,7 @@ if passed: print(f"matrix_multiply (edge case) passed (error <= {tol})")
 passed = True
 tol = 1e-3
 for _ in range(10):
-    m = matrix_random(3, 3)
+    m = matrix_random_native(3, 3)
     v = [py_random.uniform(-5, 5) for _ in range(3)]
     expected = (np.array(m) @ np.array(v)).tolist()
     if not compare_vectors(matrix_matvec(m, v), expected, tol):
@@ -234,7 +234,7 @@ if passed: print(f"matrix_matvec passed (error <= {tol})")
 passed = True
 tol = 1e-3
 for _ in range(10):
-    m = matrix_random(3, 3)
+    m = matrix_random_native(3, 3)
     v = [1.0, 2.0] # Invalid length
     try:
         matrix_matvec(m, v)
@@ -289,7 +289,7 @@ print("\n--- Testing lib_svd & lib_jacobi ---")
 passed = True
 tol = 1e-3
 for _ in range(10):
-    m = matrix_random(3, 3)
+    m = matrix_random_native(3, 3)
     sym_m = [[m[i][j] + m[j][i] for j in range(3)] for i in range(3)]
     e, _ = jacobi(sym_m)
     expected_e = np.linalg.eigvalsh(np.array(sym_m)).tolist()
@@ -303,7 +303,7 @@ if passed: print(f"jacobi passed (error <= {tol})")
 passed = True
 tol = 1e-3
 for _ in range(10):
-    m = matrix_random(3, 2)
+    m = matrix_random_native(3, 2)
     U, S, Vt = svd(m)
     expected_S = np.linalg.svd(np.array(m), compute_uv=False).tolist()
     if not compare_vectors(sorted(S, reverse=True), expected_S, tol):
