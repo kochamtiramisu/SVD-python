@@ -46,7 +46,8 @@ def clip(value: float, minimum: float, maximum: float) -> float:
 def sin(x:float) -> float:
    pi = 3.141592653589793
    pi2 = 9.869604401089358
-   quadrant = int((x%(2*pi))//(pi/2)) + 1 
+   pi_half = 1.570796326794897
+   quadrant = int((x%(2*pi))//(pi_half)) + 1 
    
    x = x % pi # Rerange angle to [0:pi]
    
@@ -62,7 +63,7 @@ def cos(x: float) -> float:
    pi = 3.141592653589793
    pi_half = 1.570796326794897
    pi2 = 9.869604401089358
-   quadrant = int((x %(2*pi))//(pi/2)) + 1
+   quadrant = int((x %(2*pi))//(pi_half)) + 1
    
    # Limit angle range to -pi/2:pi/2
    while x < -pi_half:
@@ -99,11 +100,12 @@ def atan(x: float) -> float:
 # non-slop
 def atan2(y: float, x: float) -> float:
    pi = 3.141592653589793
+   pi_half = 1.570796326794897
    if x == 0: # cannot divide by zero 'y/0'
       if y > 0:
-         return pi/2
+         return pi_half
       elif y < 0:
-         return -pi/2
+         return -pi_half
       else:
          return 0.0  # Undefined, shouldnt matter.
     
