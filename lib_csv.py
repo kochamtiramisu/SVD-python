@@ -1,5 +1,5 @@
 # slop
-def load_csv(filename):
+def load_csv(filename:str) -> list[tuple[list[float],list[float]]]:
     data = []
     with open(filename, 'r') as file:
         lines = file.readlines()
@@ -12,23 +12,24 @@ def load_csv(filename):
             if not values[0]:
                 continue
                 
-            # 1. Label (First column) -> One-Hot Vector
             digit = int(values[0])
-            target_vector = []
-            for i in range(10):
-                if i == digit:
-                    target_vector.append([1.0])
-                else:
-                    target_vector.append([0.0])
+            target_vector = [0.0] * 10
+            target_vector[digit] = 1.0
             
-            # 2. Pixels (Remaining columns) -> Normalized Column Vector
             input_vector = []
             for pixel in values[1:]:
-                normalized_pixel = float(pixel) / 255.0
-                input_vector.append([normalized_pixel])
+                input_vector.append(float(pixel) / 255.0)
                 
             data.append((input_vector, target_vector))
             
     return data
  
-# TODO: write_csv()
+ 
+ 
+# slop
+def write_csv(filename:str, rows:list[list[int|float|str]]) -> None:
+    """Write a list of rows to a CSV file. Each row is a list of numbers/strings."""
+    with open(filename, 'w') as file:
+        for row in rows:
+            line = ','.join(str(value) for value in row)
+            file.write(line + '\n')
