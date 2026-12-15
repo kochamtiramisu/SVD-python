@@ -1,7 +1,7 @@
 from lib_svd import *
 
 # slop
-def bmp_load(filename):
+def bmp_load(filename:str) -> tuple[list[float],list[float],list[float],int,int]:
     # Read a BMP file (8-bit grayscale or 24-bit color) from disk.
     # Returns: (red, green, blue, width, height)
     #   - For grayscale, red == green == blue (all the same table).
@@ -61,8 +61,9 @@ def bmp_load(filename):
     return red, green, blue, width, height
 
 
+
 # slop
-def bmp_save(filename, red, green, blue, width, height):
+def bmp_save(filename:str, red:list[float], green:list[float], blue:list[float], width:int, height:int) -> None:
     # Write a 24-bit uncompressed BMP file to disk.
     # width and height ARE necessary: the function has no way to know the
     # table dimensions without being told (and width is needed to compute
@@ -107,7 +108,7 @@ def bmp_save(filename, red, green, blue, width, height):
         
         
 # slop
-def compress_image(red, green, blue, keep):
+def compress_image(red:list[float], green:list[float], blue:list[float], keep:int) -> tuple[list[float],list[float],list[float]]:
     # Compress a color image by running SVD on each channel independently,
     # keeping only the top `keep` singular values, and rebuilding each channel.
     # Returns: (red_result, green_result, blue_result)
@@ -143,3 +144,43 @@ def compress_image(red, green, blue, keep):
         results.append(cleaned)
 
     return results[0], results[1], results[2]
+
+
+
+# slop
+# Stitch (input_vector, target) samples into a 10x10 grayscale grid.
+def bmp_stitch_image_grid(samples:list[tuple[list[float],list[float]]], width:int, height:int) -> list[list[float]]:
+    # Start with a black canvas (0.0) of the full image_grid size
+    image_grid = [[0.0] * width for _ in range(height)]
+
+    for index, (pixels, _) in enumerate(samples):
+        # Where does this image go in the 10x10 grid?
+        grid_row = index // GRID_COLS
+        grid_col = index % GRID_COLS
+
+        # Paste the 28x28 digit into the image_grid at the right offset
+        for py in range(IMG_SIZE):
+            for px in range(IMG_SIZE):
+                image_grid[grid_row * IMG_SIZE + py][grid_col * IMG_SIZE + px] = pixels[py * IMG_SIZE + px]
+
+    return image_grid
+
+
+# slop
+# bmp_save expects 0-255 grayscale values and three channels (R=G=B for grayscale)
+# Convert 0.0-1.0 float image_grid into three 0-255 int channel grids.
+def def image_grid_to_rgb_channels(image_grid:list[list[float]]) -> tuple[list[list[int]],list[list[int]],list[list[int]]]:
+    red = []
+    green = []
+    blue = []
+    for row in image_grid:
+        r_row, g_row, b_row = [], [], []
+        for value in row:
+            byte = max(0, min(255, int(round(value * 255))))
+            r_row.append(byte)
+            g_row.append(byte)
+            b_row.append(byte)
+        red.append(r_row)
+        green.append(g_row)
+        blue.append(b_row)
+    return red, green, blue
