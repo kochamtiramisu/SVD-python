@@ -169,7 +169,7 @@ def bmp_stitch_image_grid(samples:list[tuple[list[float],list[float]]], width:in
 # slop
 # bmp_save expects 0-255 grayscale values and three channels (R=G=B for grayscale)
 # Convert 0.0-1.0 float image_grid into three 0-255 int channel grids.
-def def image_grid_to_rgb_channels(image_grid:list[list[float]]) -> tuple[list[list[int]],list[list[int]],list[list[int]]]:
+def image_grid_to_rgb_channels(image_grid:list[list[float]]) -> tuple[list[list[int]],list[list[int]],list[list[int]]]:
     red = []
     green = []
     blue = []
