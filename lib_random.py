@@ -5,9 +5,9 @@ random_mask = 0xFFFFFFFFFFFFFFFF # max range
 
 
 
-# Returns a pseudorandom integer from 0 to random_mask (0-4'294'967'295)
-# Uses the xorshift algorythm
-# for FPGA this can be done faster using combinational logic instead of state machines
+# Returns a pseudorandom integer from 0 to random_mask (0 to 4'294'967'295)
+# - Uses the xorshift algorythm
+# - for FPGA this can be done faster using combinational logic instead of state machines
 # non-slop
 def random() -> int:
    global random_state
@@ -20,7 +20,6 @@ def random() -> int:
    
    
 # Returns a pseudorandom float ranged (0,1] based on random().
-# ~~Box-Muller needs ln(...) and we cannot do ln(0)~~
 # non-slop
 RANDOM_MASK_INV_PLUS_ONE = 1.0/(random_mask+1) # precompute inverse to skip division and use multiplication instead. faster.
 def random_uniform() -> float:
@@ -33,11 +32,9 @@ def random_uniform() -> float:
    
 
 # Returns a random float centered around 0.0, range limited to [-6,6]
-# Based on the 'Central Limit Theorem' or 'Irwin-Hall approximation', has an accuracy of roughly ~0.10466%.
-# Other approximations require approximating log() which is either lengthy or inaccurate.
-# '12' explanation [https://statproofbook.github.io/P/cuni-var.html]
-# "The accuracy of the Gaussian directly affects the neural network"
-#
+# - Based on the 'Central Limit Theorem' or 'Irwin-Hall approximation'.
+# - Other approximations require approximating log() which is either lengthy or inaccurate.
+# - '12' explanation [https://statproofbook.github.io/P/cuni-var.html]
 # non-slop
 RANGE_12 = range(12) # cache for speed
 def random_gaussian() -> float:
@@ -45,10 +42,33 @@ def random_gaussian() -> float:
     for _ in RANGE_12:
         total += random_uniform()
     return total
- 
+
+
+
+# - Kurtosis ~2.7 (flatter tails than gaussian) (Gaussian is ~2.9) this is better for neural network weight initialization.
+# - Roughly x4 faster than random_gaussian() (~40ns now)
+# - Needs scailing as it uses a 4-sum rather than a 12-sum.
+#
+# sqrt(3) / 256:
+# sqrt(3) is 4-sum variance:
+# 256 is for random_uniform() division skip:
+RANDOM_GAUSSIAN_FAST_SCALE = 0.006765823467065927
+# non-slop
+def random_gaussian_fast(sigma:float=1.0) -> float:
+    r = random() # non uniform
+    # Split the 64-bit random() into 4 sub-numbers for speed:
+    # For some reason the results are better when 8-bits than 16-bits:
+    r1 = r & 0xFF
+    r2 = (r>>8) & 0xFF
+    r3 = (r>>16) & 0xFF
+    r4 = (r>>24) & 0xFF
+    # 8_bit_mean_avg = 127.5:
+    # 127.5*4 = 510 which is the offset:
+    return (r1+r2+r3+r4-510)*RANDOM_GAUSSIAN_FAST_SCALE*sigma
+
 
  
-# if RANDOM_MASK of comparable size to `delta` then the distribution becomes skewed.
+# - ISSUE: if 'RANDOM_MASK' of comparable size to 'delta' then the distribution becomes biased.
 # non-slop
 def random_ranged(min: float, max: float) -> float:
    delta = max - min
