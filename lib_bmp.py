@@ -149,7 +149,7 @@ def compress_image(red:list[float], green:list[float], blue:list[float], keep:in
 
 # slop
 # Stitch (input_vector, target) samples into a 10x10 grayscale grid.
-def bmp_stitch_image_grid(samples:list[tuple[list[float],list[float]]], width:int, height:int) -> list[list[float]]:
+def bmp_stitch_image_grid(samples:list[tuple[list[float],list[float]]], width:int, height:int, GRID_COLS:int=10, GRID_ROWS:int=10, IMG_SIZE=28) -> list[list[float]]:
     # Start with a black canvas (0.0) of the full image_grid size
     image_grid = [[0.0] * width for _ in range(height)]
 
