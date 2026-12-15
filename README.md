@@ -7,7 +7,7 @@ A 100% pure Python implementation of the **Singular Value Decomposition (SVD)** 
 The goal of this project is to build a complete, end-to-end data processing and evaluation pipeline from the ground up:
 1. **Custom Linear Algebra:** A matrix decomposition engine implementing SVD via the **Jacobi method**.
 2. **Data Compression:** Dimensionality reduction of digit images stored in CSV format while preserving their core visual features.
-3. **Custom AI Evaluation:** A comparative benchmark measuring the prediction accuracy of a custom-built AI model on original (uncompressed) data versus SVD-compressed data.
+3. **AI Evaluation:** A comparative benchmark measuring the prediction accuracy of an neural network on original (uncompressed) data versus SVD-compressed data.
 
 ## How does it work?
 
@@ -18,8 +18,8 @@ The program executes the following pipeline:
    * Eigenvalues and eigenvectors are computed for the input matrices using the iterative **Jacobi rotation method**.
    * Based on these results, the program constructs the $U$, $\Sigma$ (singular values), and $V^T$ matrices.
 3. **Compression (Low-Rank Approximation):** The program discards the smallest singular values (retaining only the top $k$ components) to generate and output a compressed representation of the data.
-4. **Testing & Benchmarking on Custom AI:**
-   * A custom AI model (also written without external ML libraries) is trained and evaluated on both the uncompressed and compressed datasets.
+4. **Testing & Benchmarking on AI:**
+   * A neural network (also written without external ML libraries) is trained and evaluated on both the uncompressed and compressed datasets.
    * The system outputs a comparison (e.g., prediction accuracy vs. compression ratio) demonstrating how aggressively the data can be compressed before degrading pattern recognition performance.
 
 ## Tech Stack & Constraints
