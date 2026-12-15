@@ -5,11 +5,16 @@ from lib_matrix import *
 #
 # Based on https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm
 
-# TODO: use libmatrix functions !!!
 
-def jacobi(S):
+
+def jacobi(S:list[list[float]]) -> tuple[list[float],list[list[float]]]:
     # The dimension (size) of the square matrix
     n = len(S)
+    # Default cap: ~3 sweeps worth of rotations, floored at 50000.
+    # A "sweep" is n(n-1)/2 rotations; 3 sweeps is usually enough with
+    # the pivot-based early exit firing first.
+    max_iterations = max(50000, 3 * (n * (n - 1) // 2))
+    print(f"jacobi: starting on {n}x{n} matrix...")
 
     # A working copy of the matrix so we don't destroy the original input
     A = []
@@ -47,13 +52,18 @@ def jacobi(S):
     def update(k, t):
         old = e[k]
         e[k] = old + t
-        if changed[k] and old == e[k]:
+        # Scale-aware tolerance: if t is below ~8 digits of precision
+        # relative to the eigenvalue, consider it "unchanged".
+        # else pivot goes to 1e-300...
+        tol = 1e-8 * max(1.0, abs(old))
+        if changed[k] and abs(t) < tol:
             changed[k] = False
             return -1
-        elif not changed[k] and old != e[k]:
+        elif not changed[k] and abs(t) >= tol:
             changed[k] = True
             return 1
         return 0
+        
 
     # Performs the rotation of A[i][j] and A[k][l] (only touches 2 cells)
     def rotate(k, l, i, j, c, s):
@@ -72,6 +82,11 @@ def jacobi(S):
     # The loop counter for safety cap
     iteration = 0
 
+    # Adaptive progress frequency: big matrices print rarely, small matrices
+    # print almost nothing. Tuned so a 200x200 run yields ~10 progress lines
+    # and a 784x784 run yields ~25.
+    print_every = max(500, (n * n) // 50)
+
     # while state != 0 do ! next rotation
     while state != 0:
         # ! m := 1  ! find index (k,l) of pivot p
@@ -84,14 +99,25 @@ def jacobi(S):
         p = A[k][l]
 
         # fix (note 6): diagonal matrix / independent subspace -> terminate
-        if p == 0.0:
+        #if abs(p) < 1e-12 * max(1.0, abs(e[0])):
+        #    break
+        
+        # fix: pivot may go up to 1e-320 and then get stopped by iteration limit.
+        matrix_scale = max(abs(e[k]) for k in range(n)) or 1.0
+        if abs(p) < 1e-8 * matrix_scale:
+            print(f"jacobi: early exit at iter={iteration}, p={p:.3e}")
             break
 
+        # safety
         iteration += 1
-        # safety cap; 100x100 needs ~10000-50000, not 500.
-        if iteration > 50000:
-            print(f"jacobi: ABORT at {iteration} iterations, state={state}")
+        if iteration > max_iterations:
+            print(f"jacobi: ABORT at {iteration} iterations, state={state}, max={max_iterations}")
             break
+
+        # Progress: state is how many eigenvalues are still unstable,
+        # p is the current pivot (shrinking = converging)
+        if iteration % print_every == 0:
+            print(f"jacobi: iter={iteration} state={state} p={p:.3e}")
 
         # ! calculate c = cos phi, s = sin phi
         y = (e[l] - e[k]) / 2.0
@@ -99,11 +125,11 @@ def jacobi(S):
         r = sqrt(p * p + d * d)
         c = d / r
         s = p / r
-        
-        # BUG FIX: tangent_value is the EIGENVALUE correction. 
+
+        # BUG FIX: tangent_value is the EIGENVALUE correction.
         # Per the pseudocode, t := p²/d, NOT p/d.
         t = (p * p) / d
-        
+
         if y < 0:
             s = -s
             t = -t
@@ -127,13 +153,17 @@ def jacobi(S):
             E[i][l] = s * e_ik + c * e_il
 
         # ! update all potentially changed ind_i
-        for i in range(n):
-            ind[i] = maxind(i)
+        # for i in range(n):
+        #     ind[i] = maxind(i)
+        # fix, faster: only rows k and l actually had their maxind entries disturbed
+        ind[k] = maxind(k)
+        ind[l] = maxind(l)
 
+    print(f"jacobi: done at iter={iteration}, state={state}")
     return e, E
  
 # slop
-def jacobi_check(A, eigenvalues, eigenvectors, verbose=True):
+def jacobi_check(A: list[list[float]], eigenvalues: list[float], eigenvectors: list[list[float]], verbose: bool = True) -> bool:
     n = len(A)
     all_ok = True
     for col in range(n):
