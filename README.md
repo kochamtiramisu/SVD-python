@@ -158,5 +158,7 @@ A running log of bugs caught, design mistakes corrected, and performance work ap
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/kochamtiramisu/SVD-python.git](https://github.com/kochamtiramisu/SVD-python.git)
-   cd SVD_python
+   git clone https://github.com/kochamtiramisu/SVD-python
+   cd SVD-python
+   python3 demo_mnist_svd.py
+   ``` 
