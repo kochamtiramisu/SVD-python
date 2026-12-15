@@ -1,3 +1,5 @@
+# This demo script takes a .bmp input image (the size should be ~100x100px) then decomposes and reconstructs it using SVD.
+
 from lib_svd import *
 from lib_bmp import *
 
