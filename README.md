@@ -9,18 +9,68 @@ The goal of this project is to build a complete, end-to-end data processing and 
 2. **Data Compression:** Dimensionality reduction of digit images stored in CSV format while preserving their core visual features.
 3. **AI Evaluation:** A comparative benchmark measuring the prediction accuracy of an neural network on original (uncompressed) data versus SVD-compressed data.
 
-## How does it work?
+## SVD (Singular Value Decomposition)
 
-The program executes the following pipeline:
+SVD factors any matrix into three simpler matrices multiplied together:
 
-1. **Data Ingestion (CSV):** The application parses CSV files containing flattened pixel matrices from the MNIST dataset.
-2. **SVD Decomposition (Jacobi Method):**
-   * Eigenvalues and eigenvectors are computed for the input matrices using the iterative **Jacobi rotation method**.
-   * Based on these results, the program constructs the $U$, $\Sigma$ (singular values), and $V^T$ matrices.
-3. **Compression (Low-Rank Approximation):** The program discards the smallest singular values (retaining only the top $k$ components) to generate and output a compressed representation of the data.
-4. **Testing & Benchmarking on AI:**
-   * A neural network (also written without external ML libraries) is trained and evaluated on both the uncompressed and compressed datasets.
-   * The system outputs a comparison (e.g., prediction accuracy vs. compression ratio) demonstrating how aggressively the data can be compressed before degrading pattern recognition performance.
+    A = U · Σ · Vᵀ
+
+- **U** — left directions: how rows vary
+- **Σ** — singular values: how important each direction is, sorted largest → smallest
+- **Vᵀ** — right directions: how columns vary
+
+The first singular value + its two directions capture the strongest pattern in the
+matrix; the second captures the next strongest, and so on. Most real data has far
+fewer meaningful directions than rows or columns, so keeping only the top `k` and
+discarding the rest yields the closest possible smaller-rank approximation to the
+original matrix.
+
+**In one sentence:** SVD finds the directions of greatest variation in a matrix,
+ranked by importance — letting you compress, denoise, or analyze the data by
+keeping only the most significant ones
+
+## Neural Network
+
+A from-scratch implementation of a **Multi-Layer Perceptron (MLP)**, following the
+architecture and derivation in Michael Nielsen's *Neural Networks and Deep Learning*
+(Chapter 2: "How the backpropagation algorithm works").
+
+**Architecture** — 3 layers, fully connected:
+
+    784 inputs  →  30 hidden neurons  →  10 outputs
+    (28×28 pixels)    (sigmoid)           (one per digit 0–9)
+
+**Forward propagation** — the network makes a guess by pushing the input through
+the layers. Each neuron computes a weighted sum of its inputs, adds a bias, and
+applies the sigmoid activation:
+
+    z = W·a + b
+    a = σ(z)
+
+The 10 output values are the network's confidence that the image is each digit.
+
+**Backpropagation** — the network learns by assigning blame for its mistakes.
+Using Nielsen's four fundamental equations, the error at the output layer is
+propagated backward through the network via the chain rule. Each weight and bias
+receives a **gradient** — a number saying how much changing it would affect the
+error. Backprop computes all of these in one backward pass.
+
+**Training** — stochastic gradient descent (SGD) with mini-batches. The gradients
+are averaged over a small batch of images, and every parameter is nudged slightly
+in the direction that reduces the error:
+
+    w ← w − η · ∇w
+
+**Weight initialization** — Xavier normal: `σ = sqrt(2 / (fan_in + fan_out))` per
+layer, keeping pre-activations in the linear region of the sigmoid so gradients
+flow from the first step. Biases start at 0.
+
+**Inputs** — MNIST digits as flat 784-element vectors (pixel values normalized to
+[0, 1]), one-hot 10-element target vectors.
+
+**Implemented here from scratch** in pure Python (no numpy): matrix operations,
+sigmoid, forward pass, backprop, SGD, and weight initialization — all using the
+hand-written math library (`lib_math`, `lib_matrix`, `lib_random`).
 
 ## Tech Stack & Constraints
 
