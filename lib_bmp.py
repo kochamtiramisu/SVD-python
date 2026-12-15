@@ -149,7 +149,7 @@ def compress_image(red:list[float], green:list[float], blue:list[float], keep:in
 
 # slop
 # Stitch (input_vector, target) samples into a 10x10 grayscale grid.
-def bmp_stitch_image_grid(samples:list[tuple[list[float],list[float]]], width:int, height:int) -> list[list[float]]:
+def bmp_stitch_image_grid(samples:list[tuple[list[float],list[float]]], width:int, height:int, GRID_COLS:int=10, GRID_ROWS:int=10, IMG_SIZE=28) -> list[list[float]]:
     # Start with a black canvas (0.0) of the full image_grid size
     image_grid = [[0.0] * width for _ in range(height)]
 
@@ -169,7 +169,7 @@ def bmp_stitch_image_grid(samples:list[tuple[list[float],list[float]]], width:in
 # slop
 # bmp_save expects 0-255 grayscale values and three channels (R=G=B for grayscale)
 # Convert 0.0-1.0 float image_grid into three 0-255 int channel grids.
-def def image_grid_to_rgb_channels(image_grid:list[list[float]]) -> tuple[list[list[int]],list[list[int]],list[list[int]]]:
+def image_grid_to_rgb_channels(image_grid:list[list[float]]) -> tuple[list[list[int]],list[list[int]],list[list[int]]]:
     red = []
     green = []
     blue = []
