@@ -42,7 +42,7 @@ All mathematical and matrix operations were built from scratch and organized int
 ├── demo_mnist.py        # Demo running the pipeline/AI workflow on MNIST data
 ├── demo_mnist_svd.py    # Demo focused on SVD compression on MNIST and AI comparison
 ├── demo_testing.py      # Verification script using external libraries (not required to run demos)
-└── data/                # Directory for MNIST CSV files (and optional BMP assets)
+└── mnist_main.zip       # Directory for MNIST CSV files (and optional BMP assets)
 ```
 
 ## Getting Started
