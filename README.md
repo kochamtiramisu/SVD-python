@@ -2,6 +2,8 @@
 
 A 100% pure Python implementation of the **Singular Value Decomposition (SVD)** algorithm, with no libraries. This project focuses on compressing images from the **MNIST** dataset and evaluating how information loss affects the classification accuracy of a written from scratch neural network.
 
+![Comparison](COMPARISON.png)   
+
 ## What is this?
 
 The goal of this project is to build a complete, end-to-end data processing and evaluation pipeline from the ground up:
