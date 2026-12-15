@@ -1,6 +1,6 @@
 # SVD-python
 
-A 100% pure Python implementation of the **Singular Value Decomposition (SVD)** algorithm, with no libraries. This project focuses on compressing images from the **MNIST** dataset and evaluating how information loss affects the classification accuracy of a custom-built AI model.
+A 100% pure Python implementation of the **Singular Value Decomposition (SVD)** algorithm, with no libraries. This project focuses on compressing images from the **MNIST** dataset and evaluating how information loss affects the classification accuracy of a written from scratch neural network.
 
 ## What is this?
 
@@ -32,17 +32,17 @@ The program executes the following pipeline:
 
 All mathematical and matrix operations were built from scratch and organized into modular libraries:
 ```text
-├── lib_math.py          # Low-level scalar math operations (pure Python)
-├── lib_matrix.py        # Matrix operations built on custom math routines
-├── lib_jacobi.py        # Jacobi-based decomposition / SVD compression logic
+├── lib_math.py          # Math apprimations
+├── lib_matrix.py        # Matrix operations
+├── lib_jacobi.py        # Jacobi-based decomposition
+├── lib_svd.py           # SVD
 ├── lib_network.py       # Custom neural network implementation
 ├── lib_random.py        # Custom pseudo-random number utilities
-├── lib_csv.py           # CSV dataset parsing and output handling
+├── lib_csv.py           # CSV I/O
 ├── lib_bmp.py           # BMP image handling utilities
-├── demo_mnist.py        # Demo running the pipeline/AI workflow on MNIST data
-├── demo_mnist_svd.py    # Demo focused on SVD compression on MNIST and AI comparison
-├── demo_testing.py      # Verification script using external libraries (not required to run demos)
-└── mnist_main.zip       # Directory for MNIST CSV files (and optional BMP assets)
+├── demo_mnist.py        # 
+├── demo_mnist_svd.py    # 
+└── demo_testing.py      # Verification script using external libraries as a benchmark.
 ```
 
 
